@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-primary: #1E40AF;
+      --color-secondary: #3B82F6;
+      --color-accent: #D97706;
+      --color-background: #F8FAFC;
+      --color-surface: #FFFFFF;
+      --color-foreground: #1E3A8A;
+      --color-muted: #E9EEF6;
+      --color-border: #DBEAFE;
+      --color-destructive: #DC2626;
+      --color-success: #16A34A;
+      --color-warning: #D97706;
+      --color-text-primary: #0F172A;
+      --color-text-secondary: #475569;
+      --color-text-muted: #94A3B8;
+      --color-sidebar: #0F172A;
+      --color-sidebar-text: #CBD5E1;
+      --color-sidebar-active: #1E40AF;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.04);
+      --radius: 8px;
+      --radius-lg: 12px;
+      --transition: 150ms ease-out;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background: #0F172A;
+        --color-surface: #1E293B;
+        --color-muted: #1E293B;
+        --color-border: #334155;
+        --color-text-primary: #F1F5F9;
+        --color-text-secondary: #94A3B8;
+        --color-text-muted: #64748B;
+        --color-sidebar: #020617;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+        --shadow-md: 0 4px 6px rgba(0,0,0,.3);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    body {
+      font-family: 'Fira Sans', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      background: var(--color-background);
+      color: var(--color-text-primary);
+      display: flex;
+      min-height: 100dvh;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 240px;
+      background: var(--color-sidebar);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      transition: transform var(--transition);
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid #1E293B;
+    }
+
+    .sidebar-logo-icon {
+      width: 32px; height: 32px;
+      background: var(--color-primary);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo-icon svg { width: 18px; height: 18px; color: #fff; }
+
+    .sidebar-logo-text {
+      font-family: 'Fira Code', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: #F1F5F9;
+      letter-spacing: -0.01em;
+    }
+
+    .sidebar-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #475569;
+      padding: 16px 20px 6px;
+    }
+
+    .nav-list { list-style: none; padding: 0 8px; }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      color: var(--color-sidebar-text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+      position: relative;
+    }
+
+    .nav-item a svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .nav-item a:hover { background: #1E293B; color: #F1F5F9; }
+    .nav-item a:focus-visible { outline: 2px solid var(--color-secondary); outline-offset: -2px; }
+
+    .nav-item.active a {
+      background: var(--color-primary);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--color-accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 20px;
+      font-family: 'Fira Code', monospace;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px;
+      border-top: 1px solid #1E293B;
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .user-card:hover { background: #1E293B; }
+
+    .user-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1E40AF, #3B82F6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 13px; font-weight: 500; color: #F1F5F9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-role { font-size: 11px; color: #64748B; }
+
+    /* ── Main ── */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+
+    .topbar-breadcrumb {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .topbar-breadcrumb span { color: var(--color-text-secondary); }
+
+    .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+    .date-range-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--color-muted);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .date-range-picker:hover { background: var(--color-border); }
+    .date-range-picker:focus-visible { outline: 2px solid var(--color-secondary); }
+    .date-range-picker svg { width: 14px; height: 14px; color: var(--color-text-secondary); }
+
+    .icon-btn {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+      position: relative;
+    }
+
+    .icon-btn svg { width: 16px; height: 16px; }
+    .icon-btn:hover { background: var(--color-muted); color: var(--color-text-primary); }
+    .icon-btn:focus-visible { outline: 2px solid var(--color-secondary); }
+
+    .notif-dot {
+      position: absolute;
+      top: 6px; right: 6px;
+      width: 7px; height: 7px;
+      background: var(--color-destructive);
+      border-radius: 50%;
+      border: 1px solid var(--color-surface);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: var(--color-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background var(--transition), opacity var(--transition);
+    }
+
+    .btn-primary svg { width: 14px; height: 14px; }
+    .btn-primary:hover { background: #1D4ED8; }
+    .btn-primary:focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 2px; }
+    .btn-primary:active { opacity: 0.85; }
+
+    /* ── Content ── */
+    .content { padding: 24px; flex: 1; }
+
+    /* ── KPI Cards ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow var(--transition), transform var(--transition);
+      cursor: default;
+    }
+
+    .kpi-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .kpi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .kpi-icon svg { width: 16px; height: 16px; }
+    .kpi-icon.blue { background: #DBEAFE; color: #1E40AF; }
+    .kpi-icon.green { background: #DCFCE7; color: #16A34A; }
+    .kpi-icon.amber { background: #FEF3C7; color: #D97706; }
+    .kpi-icon.purple { background: #EDE9FE; color: #7C3AED; }
+
+    .kpi-value {
+      font-family: 'Fira Code', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .kpi-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .kpi-change svg { width: 12px; height: 12px; }
+    .kpi-change.up { color: var(--color-success); }
+    .kpi-change.down { color: var(--color-destructive); }
+
+    .kpi-change-label { color: var(--color-text-muted); font-weight: 400; margin-left: 2px; }
+
+    .sparkline { margin-top: 12px; height: 40px; }
+
+    /* ── Charts Row ── */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .chart-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+
+    .chart-subtitle {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+    }
+
+    .legend-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+
+    .tab-group {
+      display: flex;
+      background: var(--color-muted);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .tab-btn.active {
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn:hover:not(.active) { color: var(--color-text-primary); }
+    .tab-btn:focus-visible { outline: 2px solid var(--color-secondary); }
+
+    .chart-canvas-wrap { position: relative; }
+
+    /* Donut center */
+    .donut-wrap { position: relative; }
+    .donut-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-center-value {
+      font-family: 'Fira Code', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      line-height: 1;
+    }
+    .donut-center-label { font-size: 11px; color: var(--color-text-muted); margin-top: 2px; }
+
+    /* ── Bottom Row ── */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* ── Table ── */
+    .table-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .table-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      flex: 1;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 9px;
+      width: 14px; height: 14px;
+      color: var(--color-text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      padding: 6px 12px 6px 30px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      background: var(--color-muted);
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--color-text-primary);
+      width: 180px;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .search-input::placeholder { color: var(--color-text-muted); }
+    .search-input:focus { outline: none; border-color: var(--color-secondary); background: var(--color-surface); }
+
+    .filter-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      background: none;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .filter-btn svg { width: 13px; height: 13px; }
+    .filter-btn:hover { background: var(--color-muted); color: var(--color-text-primary); }
+    .filter-btn:focus-visible { outline: 2px solid var(--color-secondary); }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--color-muted);
+      border-bottom: 1px solid var(--color-border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: color var(--transition);
+    }
+
+    thead th:hover { color: var(--color-text-primary); }
+    thead th:focus-visible { outline: 2px solid var(--color-secondary); }
+
+    thead th .th-inner { display: flex; align-items: center; gap: 4px; }
+    thead th svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+    tbody tr {
+      border-bottom: 1px solid var(--color-border);
+      transition: background var(--transition);
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--color-muted); }
+
+    td { padding: 11px 16px; color: var(--color-text-primary); white-space: nowrap; }
+
+    .td-name { display: flex; align-items: center; gap: 10px; }
+
+    .avatar-sm {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .td-email { color: var(--color-text-secondary); font-size: 12px; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-badge::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+    }
+
+    .status-badge.active { background: #DCFCE7; color: #15803D; }
+    .status-badge.active::before { background: #16A34A; }
+    .status-badge.pending { background: #FEF3C7; color: #B45309; }
+    .status-badge.pending::before { background: #D97706; }
+    .status-badge.inactive { background: #F1F5F9; color: #64748B; }
+    .status-badge.inactive::before { background: #94A3B8; }
+
+    .td-amount { font-family: 'Fira Code', monospace; font-weight: 500; }
+    .td-amount.positive { color: var(--color-success); }
+
+    /* ── Activity Feed ── */
+    .activity-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .activity-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .activity-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+
+    .view-all-link {
+      font-size: 12px;
+      color: var(--color-secondary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .view-all-link:hover { text-decoration: underline; }
+    .view-all-link:focus-visible { outline: 2px solid var(--color-secondary); border-radius: 2px; }
+
+    .activity-list { padding: 8px 0; }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 20px;
+      transition: background var(--transition);
+    }
+
+    .activity-item:hover { background: var(--color-muted); }
+
+    .activity-icon {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .activity-icon svg { width: 15px; height: 15px; }
+    .activity-icon.blue { background: #DBEAFE; color: #1E40AF; }
+    .activity-icon.green { background: #DCFCE7; color: #16A34A; }
+    .activity-icon.amber { background: #FEF3C7; color: #D97706; }
+    .activity-icon.red { background: #FEE2E2; color: #DC2626; }
+    .activity-icon.purple { background: #EDE9FE; color: #7C3AED; }
+
+    .activity-body { flex: 1; min-width: 0; }
+    .activity-text { font-size: 13px; color: var(--color-text-primary); line-height: 1.4; }
+    .activity-text strong { font-weight: 600; }
+    .activity-time { font-size: 11px; color: var(--color-text-muted); margin-top: 3px; }
+
+    /* ── Live indicator ── */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: #DCFCE7;
+      color: #15803D;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #16A34A;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1280px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 1024px) {
+      .charts-row { grid-template-columns: 1fr; }
+      .bottom-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .content { padding: 16px; }
+      .topbar { padding: 0 16px; }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .chart-legend { display: none; }
+    }
+
+    /* ── Tooltip ── */
+    .tooltip-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .tooltip-wrap:hover .tooltip,
+    .tooltip-wrap:focus-within .tooltip {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .tooltip {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #F1F5F9;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+      z-index: 200;
+    }
+
+    /* ── Skeleton shimmer ── */
+    .skeleton {
+      background: linear-gradient(90deg, var(--color-muted) 25%, var(--color-border) 50%, var(--color-muted) 75%);
+      background-size: 200% 100%;
+      border-radius: 4px;
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── Progress bar ── */
+    .progress-bar {
+      height: 4px;
+      background: var(--color-muted);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.6s ease-out;
+    }
+
+    /* ── Hamburger (mobile) ── */
+    .hamburger {
+      display: none;
+      width: 36px; height: 36px;
+      align-items: center; justify-content: center;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      background: none;
+      cursor: pointer;
+      color: var(--color-text-secondary);
+    }
+
+    .hamburger svg { width: 18px; height: 18px; }
+
+    @media (max-width: 768px) {
+      .hamburger { display: flex; }
+    }
+
+    /* ── Overlay ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 90;
+    }
+
+    .overlay.open { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- Skip Link -->
+<a href="#main-content" class="sr-only" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:999;background:#1E40AF;color:#fff;padding:8px 16px;border-radius:4px;font-size:14px;" onfocus="this.style.left='16px';this.style.width='auto';this.style.height='auto';" onblur="this.style.left='-9999px';">Skip to main content</a>
+
+<!-- Mobile overlay -->
+<div class="overlay" id="overlay" role="presentation" onclick="closeSidebar()"></div>
+
+<!-- ── Sidebar ── -->
+<nav class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon" aria-hidden="true">
+      <i data-lucide="bar-chart-3"></i>
+    </div>
+    <span class="sidebar-logo-text">DataPulse</span>
+  </div>
+
+  <span class="sidebar-section-label">Overview</span>
+  <ul class="nav-list" role="list">
+    <li class="nav-item active">
+      <a href="#" aria-current="page">
+        <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+        Dashboard
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="#">
+        <i data-lucide="trending-up" aria-hidden="true"></i>
+        Analytics
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="#">
+        <i data-lucide="users" aria-hidden="true"></i>
+        Users
+        <span class="nav-badge" aria-label="3 new users">3</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="#">
+        <i data-lucide="shopping-cart" aria-hidden="true"></i>
+        Orders
+      </a>
+    </li>
+  </ul>
+
+  <span class="sidebar-section-label">Manage</span>
+  <ul class="nav-list" role="list">
+    <li class="nav-item">
+      <a href="#">
+        <i data-lucide="database" aria-hidden="true"></i>
+        Data Sources
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="#">
+        <i data-lucide="bell" aria-hidden="true"></i>
+        Alerts
+        <span class="nav-badge" aria-label="2 alerts">2</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="#">
+        <i data-lucide="file-text" aria-hidden="true"></i>
+        Reports
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="#">
+        <i data-lucide="settings" aria-hidden="true"></i>
+        Settings
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <div class="user-card" role="button" tabindex="0" aria-label="User profile: Alex Chen, Admin">
+      <div class="user-avatar" aria-hidden="true">AC</div>
+      <div class="user-info">
+        <div class="user-name">Alex Chen</div>
+        <div class="user-role">Admin</div>
+      </div>
+      <i data-lucide="chevron-up" style="width:14px;height:14px;color:#475569;" aria-hidden="true"></i>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Main ── -->
+<div class="main">
+  <!-- Topbar -->
+  <header class="topbar" role="banner">
+    <button class="hamburger" id="hamburgerBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar" onclick="toggleSidebar()">
+      <i data-lucide="menu"></i>
+    </button>
+
+    <div>
+      <div class="topbar-title">Dashboard</div>
+      <div class="topbar-breadcrumb" aria-label="Breadcrumb">
+        <span>Home</span> › Overview
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="live-badge" role="status" aria-live="polite" aria-label="Live data">
+        <span class="live-dot" aria-hidden="true"></span>
+        Live
+      </div>
+
+      <button class="date-range-picker" aria-label="Select date range: Last 30 days">
+        <i data-lucide="calendar" aria-hidden="true"></i>
+        Last 30 days
+        <i data-lucide="chevron-down" aria-hidden="true"></i>
+      </button>
+
+      <div class="tooltip-wrap">
+        <button class="icon-btn" aria-label="Notifications (2 unread)">
+          <i data-lucide="bell" aria-hidden="true"></i>
+          <span class="notif-dot" aria-hidden="true"></span>
+        </button>
+        <div class="tooltip" role="tooltip">2 unread notifications</div>
+      </div>
+
+      <button class="btn-primary" aria-label="Export report">
+        <i data-lucide="download" aria-hidden="true"></i>
+        Export
+      </button>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="content" id="main-content" tabindex="-1">
+
+    <!-- KPI Cards -->
+    <section aria-label="Key performance indicators">
+      <div class="kpi-grid">
+
+        <article class="kpi-card" aria-label="Total revenue: $847,291, up 12.5% from last month">
+          <div class="kpi-header">
+            <span class="kpi-label">Total Revenue</span>
+            <div class="kpi-icon blue" aria-hidden="true"><i data-lucide="dollar-sign"></i></div>
+          </div>
+          <div class="kpi-value" aria-hidden="true">$847,291</div>
+          <div>
+            <span class="kpi-change up" aria-hidden="true">
+              <i data-lucide="trending-up"></i>
+              +12.5%
+              <span class="kpi-change-label">vs last month</span>
+            </span>
+          </div>
+          <div class="sparkline">
+            <canvas id="spark1" height="40" aria-hidden="true"></canvas>
+          </div>
+        </article>
+
+        <article class="kpi-card" aria-label="Active users: 24,318, up 8.2% from last month">
+          <div class="kpi-header">
+            <span class="kpi-label">Active Users</span>
+            <div class="kpi-icon green" aria-hidden="true"><i data-lucide="users"></i></div>
+          </div>
+          <div class="kpi-value" aria-hidden="true">24,318</div>
+          <div>
+            <span class="kpi-change up" aria-hidden="true">
+              <i data-lucide="trending-up"></i>
+              +8.2%
+              <span class="kpi-change-label">vs last month</span>
+            </span>
+          </div>
+          <div class="sparkline">
+            <canvas id="spark2" height="40" aria-hidden="true"></canvas>
+          </div>
+        </article>
+
+        <article class="kpi-card" aria-label="Conversion rate: 3.64%, down 1.1% from last month">
+          <div class="kpi-header">
+            <span class="kpi-label">Conversion Rate</span>
+            <div class="kpi-icon amber" aria-hidden="true"><i data-lucide="percent"></i></div>
+          </div>
+          <div class="kpi-value" aria-hidden="true">3.64%</div>
+          <div>
+            <span class="kpi-change down" aria-hidden="true">
+              <i data-lucide="trending-down"></i>
+              -1.1%
+              <span class="kpi-change-label">vs last month</span>
+            </span>
+          </div>
+          <div class="sparkline">
+            <canvas id="spark3" height="40" aria-hidden="true"></canvas>
+          </div>
+        </article>
+
+        <article class="kpi-card" aria-label="Avg order value: $348, up 5.7% from last month">
+          <div class="kpi-header">
+            <span class="kpi-label">Avg Order Value</span>
+            <div class="kpi-icon purple" aria-hidden="true"><i data-lucide="shopping-bag"></i></div>
+          </div>
+          <div class="kpi-value" aria-hidden="true">$348</div>
+          <div>
+            <span class="kpi-change up" aria-hidden="true">
+              <i data-lucide="trending-up"></i>
+              +5.7%
+              <span class="kpi-change-label">vs last month</span>
+            </span>
+          </div>
+          <div class="sparkline">
+            <canvas id="spark4" height="40" aria-hidden="true"></canvas>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Charts Row -->
+    <section aria-label="Charts and analytics" class="charts-row">
+
+      <!-- Revenue Trend -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Revenue Overview</div>
+            <div class="chart-subtitle">Monthly revenue vs expenses</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="chart-legend" aria-hidden="true">
+              <div class="legend-item">
+                <div class="legend-dot" style="background:#1E40AF;"></div>
+                Revenue
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:#D97706;"></div>
+                Expenses
+              </div>
+            </div>
+            <div class="tab-group" role="group" aria-label="Time period">
+              <button class="tab-btn" onclick="switchTab(this,'3m')" aria-pressed="false">3M</button>
+              <button class="tab-btn active" onclick="switchTab(this,'6m')" aria-pressed="true">6M</button>
+              <button class="tab-btn" onclick="switchTab(this,'1y')" aria-pressed="false">1Y</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="revenueChart" height="220" aria-label="Revenue and expenses line chart for the last 6 months"></canvas>
+        </div>
+      </div>
+
+      <!-- Traffic Sources donut -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Traffic Sources</div>
+            <div class="chart-subtitle">By channel this month</div>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <canvas id="donutChart" height="200" aria-label="Traffic sources donut chart: Organic 38%, Direct 24%, Social 21%, Referral 17%"></canvas>
+          <div class="donut-center" aria-hidden="true">
+            <div class="donut-center-value">38%</div>
+            <div class="donut-center-label">Organic</div>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;" aria-hidden="true">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:10px;height:10px;border-radius:50%;background:#1E40AF;flex-shrink:0;"></div>
+            <span style="font-size:12px;color:var(--color-text-secondary);">Organic</span>
+            <span style="font-size:12px;font-weight:600;color:var(--color-text-primary);margin-left:auto;">38%</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:10px;height:10px;border-radius:50%;background:#3B82F6;flex-shrink:0;"></div>
+            <span style="font-size:12px;color:var(--color-text-secondary);">Direct</span>
+            <span style="font-size:12px;font-weight:600;color:var(--color-text-primary);margin-left:auto;">24%</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:10px;height:10px;border-radius:50%;background:#D97706;flex-shrink:0;"></div>
+            <span style="font-size:12px;color:var(--color-text-secondary);">Social</span>
+            <span style="font-size:12px;font-weight:600;color:var(--color-text-primary);margin-left:auto;">21%</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:10px;height:10px;border-radius:50%;background:#7C3AED;flex-shrink:0;"></div>
+            <span style="font-size:12px;color:var(--color-text-secondary);">Referral</span>
+            <span style="font-size:12px;font-weight:600;color:var(--color-text-primary);margin-left:auto;">17%</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Bottom Row -->
+    <div class="bottom-row">
+
+      <!-- Users Table -->
+      <div class="table-card">
+        <div class="table-top">
+          <h2 class="table-title">Recent Users</h2>
+          <div class="search-input-wrap">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input
+              type="search"
+              class="search-input"
+              placeholder="Search users…"
+              aria-label="Search users"
+              oninput="filterTable(this.value)"
+            />
+          </div>
+          <button class="filter-btn" aria-label="Filter users">
+            <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+            Filter
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table aria-label="Recent users" id="usersTable">
+            <thead>
+              <tr>
+                <th tabindex="0" onclick="sortTable(0)" aria-sort="none">
+                  <div class="th-inner">Name <i data-lucide="chevrons-up-down" aria-hidden="true"></i></div>
+                </th>
+                <th tabindex="0" onclick="sortTable(1)" aria-sort="none">
+                  <div class="th-inner">Status <i data-lucide="chevrons-up-down" aria-hidden="true"></i></div>
+                </th>
+                <th tabindex="0" onclick="sortTable(2)" aria-sort="none">
+                  <div class="th-inner">Spent <i data-lucide="chevrons-up-down" aria-hidden="true"></i></div>
+                </th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody id="usersTbody">
+              <tr>
+                <td>
+                  <div class="td-name">
+                    <div class="avatar-sm" style="background:#1E40AF;" aria-hidden="true">SW</div>
+                    <div>
+                      <div>Sarah Wilson</div>
+                      <div class="td-email">sarah@example.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge active">Active</span></td>
+                <td><span class="td-amount positive">$1,240</span></td>
+                <td style="color:var(--color-text-secondary);font-size:12px;">Jun 1, 2026</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-name">
+                    <div class="avatar-sm" style="background:#D97706;" aria-hidden="true">MJ</div>
+                    <div>
+                      <div>Marcus Johnson</div>
+                      <div class="td-email">marcus@example.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge pending">Pending</span></td>
+                <td><span class="td-amount">$890</span></td>
+                <td style="color:var(--color-text-secondary);font-size:12px;">Jun 2, 2026</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-name">
+                    <div class="avatar-sm" style="background:#16A34A;" aria-hidden="true">EK</div>
+                    <div>
+                      <div>Emily Kim</div>
+                      <div class="td-email">emily@example.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge active">Active</span></td>
+                <td><span class="td-amount positive">$3,102</span></td>
+                <td style="color:var(--color-text-secondary);font-size:12px;">May 28, 2026</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-name">
+                    <div class="avatar-sm" style="background:#7C3AED;" aria-hidden="true">RP</div>
+                    <div>
+                      <div>Ryan Park</div>
+                      <div class="td-email">ryan@example.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge inactive">Inactive</span></td>
+                <td><span class="td-amount">$215</span></td>
+                <td style="color:var(--color-text-secondary);font-size:12px;">May 20, 2026</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-name">
+                    <div class="avatar-sm" style="background:#DC2626;" aria-hidden="true">LM</div>
+                    <div>
+                      <div>Lisa Martinez</div>
+                      <div class="td-email">lisa@example.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge active">Active</span></td>
+                <td><span class="td-amount positive">$5,780</span></td>
+                <td style="color:var(--color-text-secondary);font-size:12px;">May 15, 2026</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Activity Feed -->
+      <div class="activity-card">
+        <div class="activity-header">
+          <h2 class="activity-title">Recent Activity</h2>
+          <a href="#" class="view-all-link">View all</a>
+        </div>
+
+        <ul class="activity-list" aria-label="Recent activity" role="list">
+          <li class="activity-item">
+            <div class="activity-icon green" aria-hidden="true"><i data-lucide="user-plus"></i></div>
+            <div class="activity-body">
+              <div class="activity-text"><strong>New user registered</strong> — Sarah Wilson signed up via organic search.</div>
+              <div class="activity-time">2 minutes ago</div>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="activity-icon blue" aria-hidden="true"><i data-lucide="shopping-bag"></i></div>
+            <div class="activity-body">
+              <div class="activity-text"><strong>Order #8821 placed</strong> — $348 via Stripe. Awaiting fulfillment.</div>
+              <div class="activity-time">14 minutes ago</div>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="activity-icon amber" aria-hidden="true"><i data-lucide="alert-triangle"></i></div>
+            <div class="activity-body">
+              <div class="activity-text"><strong>High traffic detected</strong> — 1,200 concurrent users on pricing page.</div>
+              <div class="activity-time">31 minutes ago</div>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="activity-icon purple" aria-hidden="true"><i data-lucide="file-text"></i></div>
+            <div class="activity-body">
+              <div class="activity-text"><strong>Monthly report generated</strong> — May 2026 summary is ready to download.</div>
+              <div class="activity-time">1 hour ago</div>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="activity-icon red" aria-hidden="true"><i data-lucide="x-circle"></i></div>
+            <div class="activity-body">
+              <div class="activity-text"><strong>Payment failed</strong> — Order #8809 declined. User notified via email.</div>
+              <div class="activity-time">2 hours ago</div>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="activity-icon green" aria-hidden="true"><i data-lucide="check-circle"></i></div>
+            <div class="activity-body">
+              <div class="activity-text"><strong>Deployment successful</strong> — v2.4.1 pushed to production without errors.</div>
+              <div class="activity-time">3 hours ago</div>
+            </div>
+          </li>
+        </ul>
+
+        <!-- Top pages mini widget -->
+        <div style="border-top:1px solid var(--color-border);padding:16px 20px;">
+          <div style="font-size:13px;font-weight:600;color:var(--color-text-primary);margin-bottom:12px;">Top Pages</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:12px;color:var(--color-text-secondary);">/pricing</span>
+                <span style="font-size:12px;font-weight:600;font-family:'Fira Code',monospace;color:var(--color-text-primary);">4,821</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:82%;background:var(--color-primary);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:12px;color:var(--color-text-secondary);">/dashboard</span>
+                <span style="font-size:12px;font-weight:600;font-family:'Fira Code',monospace;color:var(--color-text-primary);">3,204</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:55%;background:var(--color-secondary);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:12px;color:var(--color-text-secondary);">/signup</span>
+                <span style="font-size:12px;font-weight:600;font-family:'Fira Code',monospace;color:var(--color-text-primary);">2,140</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:36%;background:var(--color-accent);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // ── Icons ──
+  lucide.createIcons();
+
+  // ── Sidebar toggle (mobile) ──
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const btn = document.getElementById('hamburgerBtn');
+    const isOpen = sidebar.classList.toggle('open');
+    overlay.classList.toggle('open', isOpen);
+    btn.setAttribute('aria-expanded', isOpen);
+  }
+
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+    document.getElementById('hamburgerBtn').setAttribute('aria-expanded', 'false');
+  }
+
+  // ── Color utilities ──
+  const isDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const gridColor = () => isDark() ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+  const textColor = () => isDark() ? '#94A3B8' : '#94A3B8';
+
+  // ── Chart defaults ──
+  Chart.defaults.font.family = "'Fira Sans', system-ui, sans-serif";
+  Chart.defaults.font.size = 12;
+
+  // ── Sparklines ──
+  function makeSparkline(id, data, color, fill) {
+    const ctx = document.getElementById(id);
+    if (!ctx) return;
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.map((_, i) => i),
+        datasets: [{ data, borderColor: color, borderWidth: 2, pointRadius: 0, fill: true,
+          backgroundColor: fill, tension: 0.4 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: { x: { display: false }, y: { display: false } },
+        animation: { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600 }
+      }
+    });
+  }
+
+  makeSparkline('spark1', [42, 55, 48, 62, 70, 65, 78, 84, 79, 91, 87, 95], '#1E40AF', 'rgba(30,64,175,0.12)');
+  makeSparkline('spark2', [30, 38, 35, 45, 42, 50, 55, 52, 60, 58, 65, 70], '#16A34A', 'rgba(22,163,74,0.12)');
+  makeSparkline('spark3', [5, 4.8, 5.1, 4.6, 4.2, 3.9, 4.0, 3.7, 3.8, 3.5, 3.7, 3.64], '#D97706', 'rgba(217,119,6,0.10)');
+  makeSparkline('spark4', [280, 295, 310, 305, 320, 315, 330, 340, 335, 345, 342, 348], '#7C3AED', 'rgba(124,58,237,0.10)');
+
+  // ── Revenue Chart ──
+  const months6 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+  const months12 = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+  const months3 = ['Apr', 'May', 'Jun'];
+
+  const revenueData = {
+    '6m': { labels: months6, revenue: [580, 620, 590, 710, 780, 847], expenses: [320, 340, 360, 390, 410, 430] },
+    '3m': { labels: months3, revenue: [710, 780, 847], expenses: [390, 410, 430] },
+    '1y': { labels: months12, revenue: [380, 420, 460, 490, 510, 560, 580, 620, 590, 710, 780, 847], expenses: [240, 260, 280, 300, 310, 320, 340, 360, 380, 390, 410, 430] },
+  };
+
+  const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+  const gradBlue = revenueCtx.createLinearGradient(0, 0, 0, 220);
+  gradBlue.addColorStop(0, 'rgba(30,64,175,0.18)');
+  gradBlue.addColorStop(1, 'rgba(30,64,175,0)');
+
+  const gradAmber = revenueCtx.createLinearGradient(0, 0, 0, 220);
+  gradAmber.addColorStop(0, 'rgba(217,119,6,0.15)');
+  gradAmber.addColorStop(1, 'rgba(217,119,6,0)');
+
+  const revenueChart = new Chart(revenueCtx, {
+    type: 'line',
+    data: {
+      labels: revenueData['6m'].labels,
+      datasets: [
+        { label: 'Revenue ($K)', data: revenueData['6m'].revenue, borderColor: '#1E40AF', backgroundColor: gradBlue, borderWidth: 2.5, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#1E40AF', pointBorderColor: '#fff', pointBorderWidth: 2, fill: true },
+        { label: 'Expenses ($K)', data: revenueData['6m'].expenses, borderColor: '#D97706', backgroundColor: gradAmber, borderWidth: 2, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#D97706', pointBorderColor: '#fff', pointBorderWidth: 2, fill: true, borderDash: [5, 4] }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: isDark() ? '#1E293B' : '#0F172A',
+          titleColor: '#F1F5F9', bodyColor: '#CBD5E1',
+          borderColor: '#334155', borderWidth: 1,
+          padding: 10, cornerRadius: 8,
+          callbacks: { label: ctx => ` ${ctx.dataset.label}: $${ctx.parsed.y}K` }
+        }
+      },
+      scales: {
+        x: { grid: { color: gridColor() }, ticks: { color: textColor() } },
+        y: { grid: { color: gridColor() }, ticks: { color: textColor(), callback: v => '$' + v + 'K' } }
+      },
+      animation: { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500 }
+    }
+  });
+
+  function switchTab(btn, period) {
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed','true');
+    const d = revenueData[period];
+    revenueChart.data.labels = d.labels;
+    revenueChart.data.datasets[0].data = d.revenue;
+    revenueChart.data.datasets[1].data = d.expenses;
+    revenueChart.update();
+  }
+
+  // ── Donut Chart ──
+  const donutCtx = document.getElementById('donutChart').getContext('2d');
+  new Chart(donutCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Organic', 'Direct', 'Social', 'Referral'],
+      datasets: [{
+        data: [38, 24, 21, 17],
+        backgroundColor: ['#1E40AF', '#3B82F6', '#D97706', '#7C3AED'],
+        borderWidth: 3,
+        borderColor: isDark() ? '#1E293B' : '#FFFFFF',
+        hoverBorderWidth: 3,
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: isDark() ? '#1E293B' : '#0F172A',
+          titleColor: '#F1F5F9', bodyColor: '#CBD5E1',
+          borderColor: '#334155', borderWidth: 1,
+          padding: 10, cornerRadius: 8,
+          callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed}%` }
+        }
+      },
+      animation: { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700 }
+    }
+  });
+
+  // ── Table search ──
+  function filterTable(query) {
+    const q = query.toLowerCase();
+    document.querySelectorAll('#usersTbody tr').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  // ── Table sort ──
+  let sortState = { col: -1, asc: true };
+
+  function sortTable(col) {
+    const tbody = document.getElementById('usersTbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const ths = document.querySelectorAll('#usersTable thead th');
+
+    sortState.asc = sortState.col === col ? !sortState.asc : true;
+    sortState.col = col;
+
+    ths.forEach((th, i) => th.setAttribute('aria-sort', i === col ? (sortState.asc ? 'ascending' : 'descending') : 'none'));
+
+    rows.sort((a, b) => {
+      const aText = a.cells[col].textContent.trim();
+      const bText = b.cells[col].textContent.trim();
+      const aNum = parseFloat(aText.replace(/[^0-9.-]/g, ''));
+      const bNum = parseFloat(bText.replace(/[^0-9.-]/g, ''));
+      if (!isNaN(aNum) && !isNaN(bNum)) return sortState.asc ? aNum - bNum : bNum - aNum;
+      return sortState.asc ? aText.localeCompare(bText) : bText.localeCompare(aText);
+    });
+
+    rows.forEach(r => tbody.appendChild(r));
+  }
+
+  // ── Live data simulation ──
+  let liveInterval;
+  function startLiveUpdates() {
+    liveInterval = setInterval(() => {
+      if (document.hidden) return;
+      // Simulate minor KPI fluctuation
+      const kpiValues = document.querySelectorAll('.kpi-value');
+      // subtle visual pulse on live badge only
+      const dot = document.querySelector('.live-dot');
+      if (dot) { dot.style.opacity = '1'; }
+    }, 5000);
+  }
+  startLiveUpdates();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearInterval(liveInterval);
+    else startLiveUpdates();
+  });
+</script>
+</body>
+</html>
