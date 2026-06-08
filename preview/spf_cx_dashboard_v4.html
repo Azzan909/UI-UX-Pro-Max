@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>لوحة مركزية المتعامل — صندوق الحماية الاجتماعية v4</title>
+
+<!-- Arabic fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+<!-- Tabler Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css"/>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+
+<style>
+/* ── Reset & Tokens ─────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  /* Surface */
+  --bg-page:#F0F4F9;
+  --bg-primary:#FFFFFF;
+  --bg-secondary:#F5F8FC;
+  --bg-tertiary:#EBF1F8;
+  /* Border */
+  --bd-primary:#B5C9E0;
+  --bd-secondary:#C8DAF0;
+  --bd-tertiary:#DDE9F5;
+  /* Text */
+  --tx-primary:#0A1E35;
+  --tx-secondary:#4A6585;
+  --tx-muted:#7A9BB8;
+  /* Brand */
+  --brand:#0C447C;
+  --brand-mid:#185FA5;
+  --brand-light:#2478C8;
+  --brand-pale:#E6F1FB;
+  /* Semantic */
+  --sky:#378ADD;
+  --teal:#1D9E75;
+  --amber:#EF9F27;
+  --purple:#7F77DD;
+  --red:#E24B4A;
+  --navy:#0C447C;
+  /* Elevation */
+  --sh-sm:0 1px 3px rgba(10,30,53,.07),0 1px 2px rgba(10,30,53,.04);
+  --sh-md:0 4px 12px rgba(10,30,53,.08),0 2px 4px rgba(10,30,53,.05);
+  --sh-lg:0 8px 24px rgba(10,30,53,.12),0 4px 8px rgba(10,30,53,.06);
+  /* Misc */
+  --radius:10px;
+  --radius-lg:14px;
+  --transition:150ms cubic-bezier(.4,0,.2,1);
+  /* Fonts */
+  --font-sans:'Noto Sans Arabic',system-ui,sans-serif;
+  --font-serif:'Noto Naskh Arabic',serif;
+  --font-mono:'Courier New',monospace;
+  /* Legacy compat aliases */
+  --color-background-primary:var(--bg-primary);
+  --color-background-secondary:var(--bg-secondary);
+  --color-background-tertiary:var(--bg-page);
+  --color-border-primary:var(--bd-primary);
+  --color-border-secondary:var(--bd-secondary);
+  --color-border-tertiary:var(--bd-tertiary);
+  --color-text-primary:var(--tx-primary);
+  --color-text-secondary:var(--tx-secondary);
+}
+
+[data-theme="dark"]{
+  --bg-page:#07131F;
+  --bg-primary:#0D2035;
+  --bg-secondary:#122944;
+  --bg-tertiary:#0A1A2E;
+  --bd-primary:#1F3D5C;
+  --bd-secondary:#1A3352;
+  --bd-tertiary:#152B47;
+  --tx-primary:#E8F2FB;
+  --tx-secondary:#7BADD4;
+  --tx-muted:#3E6A94;
+  --brand:#2478C8;
+  --brand-mid:#378ADD;
+  --brand-light:#5CA3E8;
+  --brand-pale:rgba(55,138,221,.15);
+  --sh-sm:0 1px 3px rgba(0,0,0,.3);
+  --sh-md:0 4px 12px rgba(0,0,0,.35);
+  --sh-lg:0 8px 24px rgba(0,0,0,.4);
+}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── Base ───────────────────────────────────────────────── */
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-sans);
+  font-size:14px;
+  line-height:1.55;
+  direction:rtl;
+  background:var(--bg-page);
+  color:var(--tx-primary);
+  transition:background var(--transition),color var(--transition);
+  min-height:100dvh;
+}
+
+/* ── Status Summary Bar ─────────────────────────────────── */
+.status-bar{
+  background:var(--brand);
+  padding:6px 20px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  font-size:11px;
+  color:rgba(255,255,255,.8);
+  flex-wrap:wrap;
+}
+.status-bar-item{display:flex;align-items:center;gap:5px}
+.status-bar-item i{font-size:13px}
+.status-bar-item.sep{width:1px;height:14px;background:rgba(255,255,255,.2);padding:0}
+.status-bar strong{color:#fff;font-weight:600}
+.status-bar-spacer{flex:1}
+
+/* ── Topbar ─────────────────────────────────────────────── */
+.topbar{
+  background:var(--bg-primary);
+  border-bottom:1px solid var(--bd-tertiary);
+  padding:0 20px;
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:300;
+  box-shadow:var(--sh-sm);
+  transition:background var(--transition),border-color var(--transition);
+}
+
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-mid));
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  box-shadow:0 2px 8px rgba(12,68,124,.35);
+}
+.brand-icon i{color:#fff;font-size:18px}
+.brand-text{display:flex;flex-direction:column;gap:1px}
+.brand-name{font-size:13px;font-weight:600;color:var(--tx-primary);line-height:1.2}
+.brand-sub{font-size:10px;color:var(--tx-muted);letter-spacing:.01em}
+
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+.tb-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:6px 12px;border-radius:8px;
+  border:1px solid var(--bd-secondary);
+  background:transparent;cursor:pointer;
+  font-size:12px;font-weight:500;
+  color:var(--tx-secondary);
+  font-family:var(--font-sans);
+  transition:all var(--transition);
+}
+.tb-btn:hover{background:var(--bg-secondary);color:var(--tx-primary);border-color:var(--bd-primary)}
+.tb-btn:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.tb-btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tb-btn.primary:hover{background:var(--brand-mid);border-color:var(--brand-mid)}
+.tb-btn.active{background:var(--brand-pale);border-color:var(--sky);color:var(--brand);font-weight:600}
+.tb-btn i{font-size:15px}
+
+.quarter-sel{
+  font-size:12px;font-weight:500;
+  padding:6px 10px;
+  border:1px solid var(--bd-secondary);
+  border-radius:8px;
+  background:var(--bg-primary);
+  color:var(--tx-primary);
+  direction:rtl;cursor:pointer;
+  font-family:var(--font-sans);
+  transition:border-color var(--transition),background var(--transition);
+}
+.quarter-sel:focus{outline:2px solid var(--sky);border-color:var(--sky)}
+
+.unsaved{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--amber);
+  display:none;
+  box-shadow:0 0 0 2px rgba(239,159,39,.25);
+}
+.unsaved.on{display:block}
+
+.divider{width:1px;height:22px;background:var(--bd-tertiary);margin:0 2px}
+
+/* ── Tools Tray ─────────────────────────────────────────── */
+.tools-tray{
+  display:none;
+  background:var(--bg-secondary);
+  border-bottom:1px solid var(--bd-tertiary);
+  padding:8px 20px;gap:6px;flex-wrap:wrap;align-items:center;
+}
+.tools-tray.on{display:flex}
+.tray-label{font-size:11px;font-weight:600;color:var(--tx-secondary);margin-left:4px;display:flex;align-items:center;gap:4px}
+.tray-btn{
+  display:flex;align-items:center;gap:4px;
+  padding:5px 11px;border-radius:7px;
+  border:1px solid var(--bd-secondary);
+  background:var(--bg-primary);
+  cursor:pointer;font-size:11px;font-weight:500;
+  color:var(--tx-secondary);
+  font-family:var(--font-sans);
+  transition:all var(--transition);
+}
+.tray-btn:hover{border-color:var(--bd-primary);color:var(--tx-primary);background:var(--bg-tertiary)}
+.tray-btn:focus-visible{outline:2px solid var(--sky)}
+.tray-btn i{font-size:13px}
+.tray-btn.danger{color:#A32D2D;border-color:#F7C1C1}
+.tray-btn.danger:hover{background:#FFF0F0}
+.tray-hint{
+  font-size:11px;color:var(--brand-mid);
+  background:var(--brand-pale);
+  padding:4px 12px;border-radius:20px;
+  margin-right:auto;
+  display:flex;align-items:center;gap:4px;
+}
+
+/* ── Page Shell ─────────────────────────────────────────── */
+.page{padding:16px 20px;display:flex;flex-direction:column;gap:14px;max-width:1400px;margin:0 auto;width:100%}
+
+/* ── KPI Strip ──────────────────────────────────────────── */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+
+.kpi-card{
+  background:var(--bg-primary);
+  border-radius:var(--radius-lg);
+  border:1px solid var(--bd-tertiary);
+  padding:16px 18px 14px;
+  position:relative;overflow:hidden;
+  cursor:default;
+  box-shadow:var(--sh-sm);
+  transition:box-shadow var(--transition),transform var(--transition),border-color var(--transition);
+}
+.kpi-card:hover{box-shadow:var(--sh-md);transform:translateY(-2px)}
+.kpi-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 var(--radius-lg) var(--radius-lg);
+}
+.kpi-card.blue::after{background:linear-gradient(90deg,var(--sky),#5CA3E8)}
+.kpi-card.teal::after{background:linear-gradient(90deg,var(--teal),#27C495)}
+.kpi-card.amber::after{background:linear-gradient(90deg,var(--amber),#F7BE5A)}
+.kpi-card.navy::after{background:linear-gradient(90deg,#185FA5,var(--sky))}
+
+.kpi-card.navy{background:linear-gradient(135deg,#042C53 0%,#0C447C 100%)}
+.kpi-card.navy .kpi-label{color:rgba(181,212,244,.8)}
+.kpi-card.navy .kpi-val{color:#fff}
+.kpi-card.navy .kpi-target{color:rgba(181,212,244,.7)}
+
+.kpi-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.kpi-icon.blue{background:#DDF0FF}.kpi-icon.teal{background:#E1F5EE}
+.kpi-icon.amber{background:#FDF0D9}.kpi-icon.navy{background:rgba(55,138,221,.2)}
+.kpi-icon i{font-size:18px}
+.kpi-icon.blue i{color:var(--brand-mid)}.kpi-icon.teal i{color:#0F6E56}
+.kpi-icon.amber i{color:#854F0B}.kpi-icon.navy i{color:#85B7EB}
+
+.kpi-label{font-size:10.5px;font-weight:500;color:var(--tx-secondary);margin-bottom:5px;letter-spacing:.01em}
+.kpi-val{font-size:26px;font-weight:700;color:var(--tx-primary);line-height:1;margin-bottom:5px;font-family:var(--font-serif)}
+.kpi-target{font-size:10px;color:var(--tx-muted);margin-bottom:4px}
+.kpi-delta{
+  font-size:10.5px;font-weight:600;
+  display:inline-flex;align-items:center;gap:3px;
+  padding:3px 8px;border-radius:20px;
+}
+.kpi-delta.up{background:#EAF3DE;color:#2D5C0A}
+.kpi-delta.down{background:#FCEBEB;color:#8A1F1F}
+.kpi-delta.neu{background:#FDF0D9;color:#7A420A}
+
+/* Sparkline canvas inside KPI */
+.kpi-spark{margin-top:10px;height:36px;width:100%}
+
+/* Edit FAB */
+.kpi-edit-fab{
+  display:none;position:absolute;top:10px;left:10px;
+  width:26px;height:26px;border-radius:7px;
+  background:var(--brand-pale);border:1px solid var(--bd-secondary);
+  cursor:pointer;align-items:center;justify-content:center;
+  color:var(--brand-mid);
+  transition:background var(--transition),box-shadow var(--transition);
+}
+.kpi-edit-fab i{font-size:13px}
+.kpi-edit-fab:hover{background:var(--sky);color:#fff}
+.edit-mode .kpi-card:hover .kpi-edit-fab{display:flex}
+.edit-mode .kpi-card{outline:1.5px dashed var(--bd-secondary);outline-offset:2px;cursor:pointer}
+.edit-mode .kpi-card:hover{outline:2px solid var(--sky);outline-offset:2px}
+
+/* ── Score Ring (Overall KPI) ───────────────────────────── */
+.score-ring-wrap{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  margin-top:4px;margin-bottom:4px;
+}
+.score-ring-center{
+  position:absolute;text-align:center;pointer-events:none;
+}
+.score-ring-val{font-size:28px;font-weight:700;color:#fff;line-height:1;font-family:var(--font-serif)}
+.score-ring-lbl{font-size:10px;color:rgba(181,212,244,.7);margin-top:2px}
+
+/* ── Layout Grids ───────────────────────────────────────── */
+.grid-2{display:grid;grid-template-columns:58% minmax(0,1fr);gap:14px}
+.grid-2-eq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+
+/* ── Cards ──────────────────────────────────────────────── */
+.card{
+  background:var(--bg-primary);
+  border-radius:var(--radius-lg);
+  border:1px solid var(--bd-tertiary);
+  padding:16px 18px;
+  box-shadow:var(--sh-sm);
+  transition:background var(--transition),border-color var(--transition);
+}
+
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;flex-wrap:wrap}
+.sec-title{font-size:13px;font-weight:600;color:var(--tx-primary)}
+.sec-badge{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+.sb-blue{background:#E6F1FB;color:#0C447C}
+.sb-green{background:#EAF3DE;color:#27500A}
+.sb-amber{background:#FDF0D9;color:#633806}
+.sb-red{background:#FCEBEB;color:#791F1F}
+.sb-gray{background:var(--bg-secondary);color:var(--tx-secondary)}
+
+/* Edit mode contenteditable */
+.edit-mode .sec-title[contenteditable]{cursor:text;border-bottom:1px dashed var(--bd-secondary);outline:none}
+.edit-mode [contenteditable]:focus{outline:2px solid var(--sky);outline-offset:1px;border-radius:3px}
+.edit-mode [contenteditable]:hover:not(:focus){background:rgba(55,138,221,.06);border-radius:3px}
+
+/* ── Chart helpers ──────────────────────────────────────── */
+.chart-box{position:relative;width:100%}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:10px;color:var(--tx-secondary);justify-content:flex-end;align-items:center}
+.leg-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-left:4px;vertical-align:middle}
+.leg-dashed{display:inline-block;width:18px;height:2px;border-top:2px dashed;margin-left:4px;vertical-align:middle}
+
+/* ── Unit Cards ─────────────────────────────────────────── */
+.unit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.unit-card{
+  background:var(--bg-primary);
+  border-radius:var(--radius-lg);
+  border:1px solid var(--bd-tertiary);
+  padding:14px 16px;
+  box-shadow:var(--sh-sm);
+  transition:box-shadow var(--transition);
+}
+.unit-card:hover{box-shadow:var(--sh-md)}
+.unit-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.unit-name{font-size:12.5px;font-weight:600;color:var(--tx-primary);line-height:1.3}
+.unit-wt{font-size:10px;color:var(--tx-muted);white-space:nowrap}
+
+.dim-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.dim-label{font-size:10px;color:var(--tx-secondary);min-width:82px;flex-shrink:0;text-align:right;line-height:1.3}
+.dim-track{flex:1;height:7px;background:var(--bg-secondary);border-radius:4px;overflow:hidden;direction:ltr}
+.dim-fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.dim-score{font-size:10px;font-weight:600;min-width:30px;text-align:left;color:var(--tx-primary);font-variant-numeric:tabular-nums}
+.edit-mode .dim-score[contenteditable]{cursor:text;border-bottom:1px dashed var(--bd-secondary)}
+
+.unit-ft{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:12px;padding-top:12px;
+  border-top:1px solid var(--bd-tertiary);
+}
+.unit-total-score{font-size:22px;font-weight:700;font-family:var(--font-serif)}
+.mat-badge{font-size:10px;padding:4px 10px;border-radius:20px;font-weight:600}
+.mb-lead{background:#E1F5EE;color:#085041}
+.mb-mat{background:#E6F1FB;color:#0C447C}
+.mb-dev{background:#FDF0D9;color:#633806}
+.mb-urg{background:#FCEBEB;color:#791F1F}
+
+/* ── KPI Table ──────────────────────────────────────────── */
+.tbl-search-wrap{position:relative;display:flex;align-items:center}
+.tbl-search-wrap i{position:absolute;right:9px;font-size:14px;color:var(--tx-muted);pointer-events:none}
+.tbl-search{
+  padding:5px 30px 5px 10px;
+  border:1px solid var(--bd-secondary);
+  border-radius:7px;
+  background:var(--bg-secondary);
+  font-size:11px;
+  font-family:var(--font-sans);
+  color:var(--tx-primary);
+  width:160px;
+  direction:rtl;
+  transition:border-color var(--transition),background var(--transition);
+}
+.tbl-search::placeholder{color:var(--tx-muted)}
+.tbl-search:focus{outline:none;border-color:var(--sky);background:var(--bg-primary)}
+
+.kpi-tbl{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+.kpi-tbl th{
+  font-size:10px;font-weight:600;
+  color:var(--tx-secondary);
+  padding:7px 8px;
+  border-bottom:1px solid var(--bd-tertiary);
+  text-align:right;
+  background:var(--bg-secondary);
+  letter-spacing:.03em;
+  text-transform:uppercase;
+}
+.kpi-tbl td{
+  padding:8px 8px;
+  border-bottom:0.5px solid var(--bd-tertiary);
+  color:var(--tx-primary);text-align:right;
+  overflow:hidden;text-overflow:ellipsis;
+  transition:background var(--transition);
+}
+.kpi-tbl tr:last-child td{border-bottom:none}
+.kpi-tbl tbody tr:hover td{background:var(--bg-secondary)}
+.edit-mode .kpi-tbl td[contenteditable]{cursor:text}
+.kpi-tbl tr.hidden{display:none}
+
+.status-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10px;padding:3px 8px;
+  border-radius:20px;font-weight:600;white-space:nowrap;
+}
+.sc-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.sc-green{background:#EAF3DE;color:#27500A}.scd-green{background:#3B6D11}
+.sc-amber{background:#FDF0D9;color:#633806}.scd-amber{background:#854F0B}
+.sc-red{background:#FCEBEB;color:#791F1F}.scd-red{background:#A32D2D}
+
+/* ── Risk List ──────────────────────────────────────────── */
+.risk-list{display:flex;flex-direction:column;gap:0}
+.risk-row{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 0;
+  border-bottom:0.5px solid var(--bd-tertiary);
+  transition:background var(--transition);
+  border-radius:4px;
+  padding-right:4px;
+}
+.risk-row:hover{background:var(--bg-secondary)}
+.risk-row:last-child{border-bottom:none}
+.risk-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.risk-name{font-size:11px;flex:1;color:var(--tx-primary);line-height:1.4}
+.edit-mode .risk-name[contenteditable]{cursor:text;border-bottom:1px dashed var(--bd-secondary)}
+.risk-badge{font-size:10px;padding:2px 9px;border-radius:20px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.rb-urg{background:#FCEBEB;color:#791F1F}
+.rb-watch{background:#FDF0D9;color:#633806}
+.rb-ok{background:#EAF3DE;color:#27500A}
+
+/* ── Initiatives ────────────────────────────────────────── */
+.init-row{margin-bottom:10px}
+.init-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px}
+.init-name{font-size:11px;color:var(--tx-primary);flex:1;line-height:1.3}
+.edit-mode .init-name[contenteditable]{cursor:text;border-bottom:1px dashed var(--bd-secondary)}
+.init-pct{font-size:11px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.edit-mode .init-pct[contenteditable]{cursor:text;border-bottom:1px dashed var(--bd-secondary)}
+.init-track{height:7px;background:var(--bg-secondary);border-radius:4px;overflow:hidden;direction:ltr}
+.init-fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+/* ── Footer ─────────────────────────────────────────────── */
+.footer-bar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 20px;
+  border-top:1px solid var(--bd-tertiary);
+  background:var(--bg-primary);
+  font-size:10.5px;
+  color:var(--tx-secondary);
+  flex-wrap:wrap;gap:8px;
+}
+.footer-formula{font-family:var(--font-mono);font-size:10px;color:var(--tx-muted)}
+
+/* ── Modal ──────────────────────────────────────────────── */
+.modal-wrap{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(4,44,83,.55);
+  backdrop-filter:blur(4px);
+  align-items:flex-start;justify-content:center;
+  padding:20px 16px;
+  overflow-y:auto;
+}
+.modal-wrap.on{display:flex}
+.modal{
+  background:var(--bg-primary);
+  border:1px solid var(--bd-secondary);
+  border-radius:var(--radius-lg);
+  width:100%;max-width:600px;
+  overflow:hidden;
+  box-shadow:var(--sh-lg);
+  animation:slideDown .2s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+
+.modal-hd{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--bd-tertiary);
+  background:var(--bg-secondary);
+}
+.modal-ttl{font-size:14px;font-weight:600;color:var(--tx-primary)}
+.modal-x{
+  background:none;border:none;cursor:pointer;
+  color:var(--tx-secondary);font-size:20px;
+  padding:2px;display:flex;align-items:center;
+  border-radius:6px;transition:background var(--transition),color var(--transition);
+}
+.modal-x:hover{background:var(--bg-tertiary);color:var(--tx-primary)}
+.modal-x:focus-visible{outline:2px solid var(--sky)}
+.modal-body{padding:20px;max-height:440px;overflow-y:auto}
+.modal-ft{
+  display:flex;gap:8px;justify-content:flex-end;
+  padding:14px 20px;border-top:1px solid var(--bd-tertiary);
+  background:var(--bg-secondary);
+}
+.modal-ft button{
+  padding:8px 18px;border-radius:9px;
+  font-size:12px;font-weight:500;cursor:pointer;
+  font-family:var(--font-sans);
+  border:1px solid var(--bd-secondary);
+  transition:all var(--transition);
+}
+.btn-save{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn-save:hover{background:var(--brand-mid)}
+.btn-save:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.btn-cancel{background:var(--bg-primary);color:var(--tx-primary)}
+.btn-cancel:hover{background:var(--bg-tertiary)}
+
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.f1{margin-bottom:12px}
+.fl{font-size:11px;font-weight:500;color:var(--tx-secondary);margin-bottom:5px;display:block}
+input,select,textarea{
+  width:100%;font-size:12px;
+  padding:8px 12px;
+  border:1px solid var(--bd-secondary);
+  border-radius:9px;
+  background:var(--bg-secondary);
+  color:var(--tx-primary);
+  direction:rtl;
+  font-family:var(--font-sans);
+  transition:border-color var(--transition),background var(--transition);
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--sky);border-color:var(--sky);background:var(--bg-primary)}
+textarea{resize:vertical;min-height:100px;font-family:var(--font-mono)}
+
+/* Modal tabs */
+.tabs{display:flex;border-bottom:1px solid var(--bd-tertiary);margin-bottom:16px}
+.tab{
+  padding:8px 14px;font-size:12px;cursor:pointer;
+  color:var(--tx-secondary);
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:color var(--transition),border-color var(--transition);
+  font-weight:500;
+}
+.tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+.tab:hover:not(.on){color:var(--tx-primary)}
+.pane{display:none}.pane.on{display:block}
+
+/* ── Tooltip ────────────────────────────────────────────── */
+[data-tip]{position:relative}
+[data-tip]:hover::after{
+  content:attr(data-tip);
+  position:absolute;bottom:calc(100% + 6px);right:50%;
+  transform:translateX(50%);
+  background:#0A1E35;color:#E8F2FB;
+  font-size:10px;white-space:nowrap;
+  padding:4px 10px;border-radius:6px;
+  pointer-events:none;z-index:400;
+  font-family:var(--font-sans);
+}
+
+/* ── Kbd shortcut chips ─────────────────────────────────── */
+kbd{
+  display:inline-block;
+  padding:1px 5px;
+  border:1px solid var(--bd-secondary);
+  border-radius:4px;
+  font-size:10px;
+  font-family:var(--font-mono);
+  color:var(--tx-secondary);
+  background:var(--bg-secondary);
+}
+
+/* ── Scroll-to-top ──────────────────────────────────────── */
+.fab-top{
+  position:fixed;bottom:24px;left:24px;z-index:400;
+  width:40px;height:40px;border-radius:50%;
+  background:var(--brand);color:#fff;
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--sh-md);
+  opacity:0;pointer-events:none;
+  transition:opacity var(--transition),transform var(--transition);
+}
+.fab-top.visible{opacity:1;pointer-events:auto}
+.fab-top:hover{transform:scale(1.08)}
+.fab-top i{font-size:20px}
+
+/* ── Print styles ───────────────────────────────────────── */
+@media print{
+  .topbar,.status-bar,.tools-tray,.modal-wrap,.fab-top,.kpi-edit-fab,.tb-btn,.footer-bar{display:none!important}
+  body{background:#fff;color:#000;font-size:11px}
+  .page{padding:0;gap:10px}
+  .card,.unit-card,.kpi-card{box-shadow:none!important;border:0.5px solid #ccc;break-inside:avoid}
+  .grid-2,.grid-2-eq,.unit-grid{display:grid}
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media(max-width:1200px){
+  .grid-2{grid-template-columns:1fr}
+  .kpi-strip{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .kpi-strip{grid-template-columns:repeat(2,1fr)}
+  .grid-2-eq{grid-template-columns:1fr}
+  .unit-grid{grid-template-columns:1fr}
+  .topbar{padding:0 14px}
+  .page{padding:12px 14px}
+  .tb-btn span{display:none}
+  .brand-name{font-size:12px}
+}
+@media(max-width:480px){
+  .kpi-strip{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ── Skip link ────────────────────────────────────────── -->
+<a href="#main" style="position:absolute;left:-9999px;top:4px;padding:6px 14px;background:var(--brand);color:#fff;border-radius:6px;font-size:13px;z-index:9999;text-decoration:none" onfocus="this.style.left='14px'" onblur="this.style.left='-9999px'">انتقل إلى المحتوى الرئيسي</a>
+
+<h1 style="position:absolute;left:-9999px">لوحة متابعة تطبيق استراتيجية مركزية المتعامل — صندوق الحماية الاجتماعية</h1>
+
+<!-- ── Modal ─────────────────────────────────────────────── -->
+<div class="modal-wrap" id="mw" role="dialog" aria-modal="true" aria-labelledby="mttl" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-ttl" id="mttl">تحرير</span>
+      <button class="modal-x" onclick="closeModal()" aria-label="إغلاق النافذة"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="mbody"></div>
+    <div class="modal-ft" id="mft"></div>
+  </div>
+</div>
+
+<!-- ── Status Summary Bar ─────────────────────────────────── -->
+<div class="status-bar" role="complementary" aria-label="ملخص الحالة">
+  <div class="status-bar-item"><i class="ti ti-circle-check" style="color:#6EE7B7"></i> <strong>3</strong> مؤشرات محققة</div>
+  <div class="status-bar-item sep"></div>
+  <div class="status-bar-item"><i class="ti ti-clock" style="color:#FCD34D"></i> <strong>6</strong> قريب من الهدف</div>
+  <div class="status-bar-item sep"></div>
+  <div class="status-bar-item"><i class="ti ti-alert-triangle" style="color:#FCA5A5"></i> <strong>1</strong> تحت الهدف</div>
+  <div class="status-bar-item sep"></div>
+  <div class="status-bar-item"><i class="ti ti-shield-check" style="color:#93C5FD"></i> استراتيجية مركزية المتعامل · <strong>Q2 2026</strong></div>
+  <div class="status-bar-spacer"></div>
+  <div class="status-bar-item"><kbd>E</kbd> تحرير &nbsp; <kbd>Esc</kbd> إغلاق &nbsp; <kbd>P</kbd> طباعة</div>
+</div>
+
+<!-- ── Topbar ─────────────────────────────────────────────── -->
+<header class="topbar" role="banner">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true"><i class="ti ti-shield-check"></i></div>
+    <div class="brand-text">
+      <span class="brand-name">لوحة مركزية المتعامل — صندوق الحماية الاجتماعية</span>
+      <span class="brand-sub">Customer Centricity Strategy · Implementation Dashboard · v4.0</span>
+    </div>
+  </div>
+  <nav class="topbar-actions" aria-label="أدوات اللوحة">
+    <div class="unsaved" id="udot" aria-label="تغييرات غير محفوظة" role="status"></div>
+
+    <select class="quarter-sel" id="qsel" onchange="switchQ(this.value)" aria-label="اختر الفصل">
+      <option value="Q1">الربع الأول 2026</option>
+      <option value="Q2" selected>الربع الثاني 2026</option>
+      <option value="Q3">الربع الثالث 2026</option>
+    </select>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <button class="tb-btn" onclick="toggleDark()" id="darkBtn" aria-label="تبديل الوضع الليلي" data-tip="وضع ليلي/نهاري">
+      <i class="ti ti-moon-stars" id="darkIcon"></i>
+      <span>الوضع الليلي</span>
+    </button>
+    <button class="tb-btn" onclick="window.print()" data-tip="طباعة اللوحة (P)">
+      <i class="ti ti-printer"></i><span>طباعة</span>
+    </button>
+    <button class="tb-btn" onclick="openJsonModal('export')"><i class="ti ti-download"></i><span>تصدير</span></button>
+    <button class="tb-btn" onclick="openJsonModal('import')"><i class="ti ti-upload"></i><span>استيراد</span></button>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <button class="tb-btn" id="editBtn" onclick="toggleEdit()" aria-pressed="false">
+      <i class="ti ti-edit"></i><span>تحرير</span>
+    </button>
+  </nav>
+</header>
+
+<!-- ── Tools Tray ─────────────────────────────────────────── -->
+<div class="tools-tray" id="tray" role="toolbar" aria-label="أدوات التحرير">
+  <span class="tray-label"><i class="ti ti-tool"></i> أدوات التحرير</span>
+  <button class="tray-btn" onclick="openAllKpi()"><i class="ti ti-chart-bar"></i> تحرير المؤشرات</button>
+  <button class="tray-btn" onclick="addRisk()"><i class="ti ti-plus"></i> مخاطرة جديدة</button>
+  <button class="tray-btn" onclick="addInit()"><i class="ti ti-plus"></i> مبادرة جديدة</button>
+  <button class="tray-btn" onclick="recalc()"><i class="ti ti-refresh"></i> إعادة حساب</button>
+  <button class="tray-btn danger" onclick="resetAll()"><i class="ti ti-trash"></i> إعادة ضبط</button>
+  <span class="tray-hint"><i class="ti ti-cursor-text"></i> انقر على أي نص في اللوحة لتحريره مباشرة</span>
+</div>
+
+<!-- ── Main content ───────────────────────────────────────── -->
+<main id="main" tabindex="-1">
+<div class="page">
+
+  <!-- ── KPI Strip ──────────────────────────────────────── -->
+  <section aria-label="المؤشرات الاستراتيجية الرئيسية">
+    <div class="kpi-strip">
+
+      <article class="kpi-card blue" onclick="if(editMode)openOneKpi(0)" aria-label="C1 — رضا المستفيدين: 72%">
+        <button class="kpi-edit-fab" onclick="event.stopPropagation();openOneKpi(0)" aria-label="تحرير C1"><i class="ti ti-pencil"></i></button>
+        <div class="kpi-icon blue" aria-hidden="true"><i class="ti ti-users"></i></div>
+        <div class="kpi-label" id="kl0">C1 — رضا المستفيدين</div>
+        <div class="kpi-val" id="kv0">72%</div>
+        <div class="kpi-target" id="kt0">الهدف 2027: ≥85%</div>
+        <div class="kpi-delta up" id="kd0"><i class="ti ti-trending-up" style="font-size:11px" aria-hidden="true"></i> +3% عن الفصل السابق</div>
+        <div class="kpi-spark"><canvas id="sp0" aria-hidden="true"></canvas></div>
+      </article>
+
+      <article class="kpi-card teal" onclick="if(editMode)openOneKpi(1)" aria-label="C2 — التغطية الاجتماعية: 72%">
+        <button class="kpi-edit-fab" onclick="event.stopPropagation();openOneKpi(1)" aria-label="تحرير C2"><i class="ti ti-pencil"></i></button>
+        <div class="kpi-icon teal" aria-hidden="true"><i class="ti ti-world"></i></div>
+        <div class="kpi-label" id="kl1">C2 — التغطية الاجتماعية</div>
+        <div class="kpi-val" id="kv1">72%</div>
+        <div class="kpi-target" id="kt1">الهدف 2027: 75%</div>
+        <div class="kpi-delta neu" id="kd1"><i class="ti ti-minus" style="font-size:11px" aria-hidden="true"></i> ثابت — التأسيس</div>
+        <div class="kpi-spark"><canvas id="sp1" aria-hidden="true"></canvas></div>
+      </article>
+
+      <article class="kpi-card amber" onclick="if(editMode)openOneKpi(2)" aria-label="C3 — كفاءة إنجاز الخدمات: FCR 61%">
+        <button class="kpi-edit-fab" onclick="event.stopPropagation();openOneKpi(2)" aria-label="تحرير C3"><i class="ti ti-pencil"></i></button>
+        <div class="kpi-icon amber" aria-hidden="true"><i class="ti ti-bolt"></i></div>
+        <div class="kpi-label" id="kl2">C3 — كفاءة إنجاز الخدمات</div>
+        <div class="kpi-val" id="kv2">FCR: 61%</div>
+        <div class="kpi-target" id="kt2">الهدف 2027: 75%</div>
+        <div class="kpi-delta up" id="kd2"><i class="ti ti-trending-up" style="font-size:11px" aria-hidden="true"></i> +5% عن الفصل السابق</div>
+        <div class="kpi-spark"><canvas id="sp2" aria-hidden="true"></canvas></div>
+      </article>
+
+      <!-- Overall score with ring -->
+      <article class="kpi-card navy" onclick="if(editMode)openOneKpi(3)" aria-label="المقياس المؤسسي الإجمالي: 63.4">
+        <button class="kpi-edit-fab" onclick="event.stopPropagation();openOneKpi(3)" aria-label="تحرير المقياس" style="background:rgba(55,138,221,.2);border-color:rgba(55,138,221,.4);color:#85B7EB"><i class="ti ti-pencil"></i></button>
+        <div class="kpi-icon navy" aria-hidden="true"><i class="ti ti-gauge"></i></div>
+        <div class="kpi-label" id="kl3">المقياس المؤسسي الإجمالي</div>
+        <div class="score-ring-wrap" aria-hidden="true">
+          <canvas id="ringChart" width="110" height="66"></canvas>
+          <div class="score-ring-center">
+            <div class="score-ring-val" id="kv3">63.4</div>
+            <div class="score-ring-lbl">/100</div>
+          </div>
+        </div>
+        <div class="kpi-target" id="kt3">هدف 2027: ≥75 · هدف 2030: ≥90</div>
+        <div class="kpi-delta neu" id="kd3" style="background:rgba(239,159,39,.2);color:#FAC775"><i class="ti ti-minus" style="font-size:11px" aria-hidden="true"></i> متطور — مُطبَّق جزئياً</div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ── Charts Row ──────────────────────────────────────── -->
+  <section class="grid-2" aria-label="مخططات النضج المؤسسي">
+    <div class="card">
+      <div class="sec-hd">
+        <span class="sec-title" id="st0" contenteditable="false">مسار النضج المؤسسي 2026–2030</span>
+        <span class="sec-badge sb-blue">فصلي</span>
+      </div>
+      <div class="leg" aria-hidden="true">
+        <span><span class="leg-dot" style="background:#0C447C"></span>الأداء الفعلي</span>
+        <span><span class="leg-dashed" style="border-color:#EF9F27"></span>المسار المستهدف</span>
+        <span><span class="leg-dot" style="background:#1D9E75"></span>حد النضج</span>
+      </div>
+      <div class="chart-box" style="height:180px">
+        <canvas id="matChart" role="img" aria-label="مخطط مسار النضج: Q1 60.2، Q2 63.4. الأهداف: 2027 إلى 75، 2028 إلى 82، 2030 إلى 90"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-hd">
+        <span class="sec-title" id="st1" contenteditable="false">نضج الوحدات الأربع</span>
+        <span class="sec-badge sb-blue">Q2 2026</span>
+      </div>
+      <div class="chart-box" style="height:210px">
+        <canvas id="radChart" role="img" aria-label="رادار نضج الوحدات: الفروع 70، مركز الاتصال 65، تطوير الخدمات 58، علاقات المتعاملين 62"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Unit Cards ──────────────────────────────────────── -->
+  <section class="unit-grid" id="unitGrid" aria-label="تفاصيل نضج الوحدات">
+
+    <article class="unit-card">
+      <div class="unit-hd">
+        <div>
+          <div class="unit-name" id="un0">شبكة الفروع</div>
+          <div style="font-size:10px;color:var(--tx-muted);margin-top:3px">الوزن في المقياس المؤسسي</div>
+        </div>
+        <div style="text-align:left">
+          <div class="unit-wt" style="font-size:17px;font-weight:700;color:var(--sky)">35%</div>
+        </div>
+      </div>
+      <div id="ud0">
+        <div class="dim-row"><span class="dim-label">بروتوكول وCIQA</span><div class="dim-track"><div class="dim-fill" id="ub0_0" style="width:72%;background:var(--sky)"></div></div><span class="dim-score" data-unit="0" data-dim="0" contenteditable="false">2.9/4</span></div>
+        <div class="dim-row"><span class="dim-label">الطوابير والمواعيد</span><div class="dim-track"><div class="dim-fill" id="ub0_1" style="width:87%;background:var(--sky)"></div></div><span class="dim-score" data-unit="0" data-dim="1" contenteditable="false">3.5/4</span></div>
+        <div class="dim-row"><span class="dim-label">دعم الفئات الهشة</span><div class="dim-track"><div class="dim-fill" id="ub0_2" style="width:68%;background:var(--amber)"></div></div><span class="dim-score" data-unit="0" data-dim="2" contenteditable="false">2.7/4</span></div>
+        <div class="dim-row"><span class="dim-label">معالجة الشكاوى</span><div class="dim-track"><div class="dim-fill" id="ub0_3" style="width:75%;background:var(--sky)"></div></div><span class="dim-score" data-unit="0" data-dim="3" contenteditable="false">3.0/4</span></div>
+        <div class="dim-row"><span class="dim-label">استخدام CRM</span><div class="dim-track"><div class="dim-fill" id="ub0_4" style="width:60%;background:var(--amber)"></div></div><span class="dim-score" data-unit="0" data-dim="4" contenteditable="false">2.4/4</span></div>
+      </div>
+      <div class="unit-ft">
+        <div style="display:flex;align-items:baseline;gap:3px">
+          <span class="unit-total-score" style="color:var(--sky)" id="us0">70</span>
+          <span style="font-size:10px;color:var(--tx-muted)">/100</span>
+        </div>
+        <span class="mat-badge mb-mat" id="um0">ناضج</span>
+      </div>
+    </article>
+
+    <article class="unit-card">
+      <div class="unit-hd">
+        <div>
+          <div class="unit-name" id="un1">مركز الاتصال</div>
+          <div style="font-size:10px;color:var(--tx-muted);margin-top:3px">الوزن في المقياس المؤسسي</div>
+        </div>
+        <div style="text-align:left">
+          <div class="unit-wt" style="font-size:17px;font-weight:700;color:var(--teal)">30%</div>
+        </div>
+      </div>
+      <div id="ud1">
+        <div class="dim-row"><span class="dim-label">مستوى الخدمة SL</span><div class="dim-track"><div class="dim-fill" id="ub1_0" style="width:92%;background:var(--teal)"></div></div><span class="dim-score" data-unit="1" data-dim="0" contenteditable="false">3.7/4</span></div>
+        <div class="dim-row"><span class="dim-label">FCR وجودة الحل</span><div class="dim-track"><div class="dim-fill" id="ub1_1" style="width:60%;background:var(--amber)"></div></div><span class="dim-score" data-unit="1" data-dim="1" contenteditable="false">2.4/4</span></div>
+        <div class="dim-row"><span class="dim-label">CIQA وجودة التفاعل</span><div class="dim-track"><div class="dim-fill" id="ub1_2" style="width:72%;background:var(--teal)"></div></div><span class="dim-score" data-unit="1" data-dim="2" contenteditable="false">2.9/4</span></div>
+        <div class="dim-row"><span class="dim-label">CRM 360 والمعرفة</span><div class="dim-track"><div class="dim-fill" id="ub1_3" style="width:55%;background:var(--amber)"></div></div><span class="dim-score" data-unit="1" data-dim="3" contenteditable="false">2.2/4</span></div>
+        <div class="dim-row"><span class="dim-label">حوكمة الذكاء الاصطناعي</span><div class="dim-track"><div class="dim-fill" id="ub1_4" style="width:90%;background:var(--teal)"></div></div><span class="dim-score" data-unit="1" data-dim="4" contenteditable="false">3.6/4</span></div>
+      </div>
+      <div class="unit-ft">
+        <div style="display:flex;align-items:baseline;gap:3px">
+          <span class="unit-total-score" style="color:var(--teal)" id="us1">65</span>
+          <span style="font-size:10px;color:var(--tx-muted)">/100</span>
+        </div>
+        <span class="mat-badge mb-mat" id="um1">ناضج</span>
+      </div>
+    </article>
+
+    <article class="unit-card">
+      <div class="unit-hd">
+        <div>
+          <div class="unit-name" id="un2">إدارة وتطوير الخدمات</div>
+          <div style="font-size:10px;color:var(--tx-muted);margin-top:3px">الوزن في المقياس المؤسسي</div>
+        </div>
+        <div style="text-align:left">
+          <div class="unit-wt" style="font-size:17px;font-weight:700;color:var(--amber)">20%</div>
+        </div>
+      </div>
+      <div id="ud2">
+        <div class="dim-row"><span class="dim-label">إدارة رحلات الخدمة</span><div class="dim-track"><div class="dim-fill" id="ub2_0" style="width:50%;background:var(--amber)"></div></div><span class="dim-score" data-unit="2" data-dim="0" contenteditable="false">2.0/4</span></div>
+        <div class="dim-row"><span class="dim-label">إدارة الشخصيات</span><div class="dim-track"><div class="dim-fill" id="ub2_1" style="width:25%;background:var(--red)"></div></div><span class="dim-score" data-unit="2" data-dim="1" contenteditable="false">1.0/4</span></div>
+        <div class="dim-row"><span class="dim-label">منهجية إدخال الخدمات</span><div class="dim-track"><div class="dim-fill" id="ub2_2" style="width:62%;background:var(--amber)"></div></div><span class="dim-score" data-unit="2" data-dim="2" contenteditable="false">2.5/4</span></div>
+        <div class="dim-row"><span class="dim-label">محفظة المبادرات</span><div class="dim-track"><div class="dim-fill" id="ub2_3" style="width:72%;background:var(--sky)"></div></div><span class="dim-score" data-unit="2" data-dim="3" contenteditable="false">2.9/4</span></div>
+        <div class="dim-row"><span class="dim-label">معايير الخدمة</span><div class="dim-track"><div class="dim-fill" id="ub2_4" style="width:55%;background:var(--amber)"></div></div><span class="dim-score" data-unit="2" data-dim="4" contenteditable="false">2.2/4</span></div>
+      </div>
+      <div class="unit-ft">
+        <div style="display:flex;align-items:baseline;gap:3px">
+          <span class="unit-total-score" style="color:var(--amber)" id="us2">58</span>
+          <span style="font-size:10px;color:var(--tx-muted)">/100</span>
+        </div>
+        <span class="mat-badge mb-dev" id="um2">متطور</span>
+      </div>
+    </article>
+
+    <article class="unit-card">
+      <div class="unit-hd">
+        <div>
+          <div class="unit-name" id="un3">علاقات المتعاملين</div>
+          <div style="font-size:10px;color:var(--tx-muted);margin-top:3px">الوزن في المقياس المؤسسي</div>
+        </div>
+        <div style="text-align:left">
+          <div class="unit-wt" style="font-size:17px;font-weight:700;color:var(--purple)">15%</div>
+        </div>
+      </div>
+      <div id="ud3">
+        <div class="dim-row"><span class="dim-label">تسجيل الشكاوى</span><div class="dim-track"><div class="dim-fill" id="ub3_0" style="width:80%;background:var(--sky)"></div></div><span class="dim-score" data-unit="3" data-dim="0" contenteditable="false">3.2/4</span></div>
+        <div class="dim-row"><span class="dim-label">الحل ضمن SLA</span><div class="dim-track"><div class="dim-fill" id="ub3_1" style="width:72%;background:var(--sky)"></div></div><span class="dim-score" data-unit="3" data-dim="1" contenteditable="false">2.9/4</span></div>
+        <div class="dim-row"><span class="dim-label">إغلاق الحلقة</span><div class="dim-track"><div class="dim-fill" id="ub3_2" style="width:65%;background:var(--amber)"></div></div><span class="dim-score" data-unit="3" data-dim="2" contenteditable="false">2.6/4</span></div>
+        <div class="dim-row"><span class="dim-label">تحليل السبب الجذري</span><div class="dim-track"><div class="dim-fill" id="ub3_3" style="width:55%;background:var(--amber)"></div></div><span class="dim-score" data-unit="3" data-dim="3" contenteditable="false">2.2/4</span></div>
+        <div class="dim-row"><span class="dim-label">التحسين الوقائي</span><div class="dim-track"><div class="dim-fill" id="ub3_4" style="width:42%;background:var(--red)"></div></div><span class="dim-score" data-unit="3" data-dim="4" contenteditable="false">1.7/4</span></div>
+      </div>
+      <div class="unit-ft">
+        <div style="display:flex;align-items:baseline;gap:3px">
+          <span class="unit-total-score" style="color:var(--purple)" id="us3">62</span>
+          <span style="font-size:10px;color:var(--tx-muted)">/100</span>
+        </div>
+        <span class="mat-badge mb-mat" id="um3">ناضج</span>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- ── KPI Table + Risk + Initiatives ─────────────────── -->
+  <section class="grid-2-eq" aria-label="مؤشرات الأداء والمخاطر والمبادرات">
+
+    <!-- KPI Table -->
+    <div class="card">
+      <div class="sec-hd">
+        <span class="sec-title" id="st2" contenteditable="false">مؤشرات الأداء الرئيسية</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="tbl-search-wrap">
+            <i class="ti ti-search"></i>
+            <input type="search" class="tbl-search" placeholder="بحث في المؤشرات…" aria-label="بحث في مؤشرات الأداء" oninput="filterKpiTable(this.value)"/>
+          </div>
+          <span class="sec-badge sb-amber">Q2 2026</span>
+        </div>
+      </div>
+      <table class="kpi-tbl" aria-label="مؤشرات الأداء الرئيسية">
+        <thead>
+          <tr>
+            <th style="width:38%" scope="col">المؤشر</th>
+            <th style="width:13%" scope="col">الفعلي</th>
+            <th style="width:13%" scope="col">الهدف</th>
+            <th style="width:36%" scope="col">الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="kpiTbody">
+          <tr><td contenteditable="false">CSAT الإجمالي</td><td contenteditable="false">72%</td><td contenteditable="false">≥75%</td><td><span class="status-chip sc-amber"><span class="sc-dot scd-amber" aria-hidden="true"></span>قريب من الهدف</span></td></tr>
+          <tr><td contenteditable="false">FCR — الاتصال الأول</td><td contenteditable="false">61%</td><td contenteditable="false">≥75%</td><td><span class="status-chip sc-amber"><span class="sc-dot scd-amber" aria-hidden="true"></span>قريب من الهدف</span></td></tr>
+          <tr><td contenteditable="false">نسبة الحجز بموعد</td><td contenteditable="false">87%</td><td contenteditable="false">≥87%</td><td><span class="status-chip sc-green"><span class="sc-dot scd-green" aria-hidden="true"></span>محقق</span></td></tr>
+          <tr><td contenteditable="false">CIQA جودة التفاعل</td><td contenteditable="false">33/40</td><td contenteditable="false">≥35/40</td><td><span class="status-chip sc-amber"><span class="sc-dot scd-amber" aria-hidden="true"></span>قريب من الهدف</span></td></tr>
+          <tr><td contenteditable="false">إغلاق الشكاوى SLA</td><td contenteditable="false">83%</td><td contenteditable="false">≥90%</td><td><span class="status-chip sc-red"><span class="sc-dot scd-red" aria-hidden="true"></span>تحت الهدف</span></td></tr>
+          <tr><td contenteditable="false">المستشارون المعتمدون</td><td contenteditable="false">28%</td><td contenteditable="false">30%</td><td><span class="status-chip sc-amber"><span class="sc-dot scd-amber" aria-hidden="true"></span>قريب من الهدف</span></td></tr>
+          <tr><td contenteditable="false">اتساق Omnichannel</td><td contenteditable="false">82%</td><td contenteditable="false">≥85%</td><td><span class="status-chip sc-amber"><span class="sc-dot scd-amber" aria-hidden="true"></span>تحت الهدف</span></td></tr>
+          <tr><td contenteditable="false">التبني الرقمي</td><td contenteditable="false">44%</td><td contenteditable="false">خط قاعدي</td><td><span class="status-chip sc-green"><span class="sc-dot scd-green" aria-hidden="true"></span>في المسار</span></td></tr>
+          <tr><td contenteditable="false">جودة البيانات</td><td contenteditable="false">71%</td><td contenteditable="false">خط قاعدي</td><td><span class="status-chip sc-green"><span class="sc-dot scd-green" aria-hidden="true"></span>في المسار</span></td></tr>
+          <tr><td contenteditable="false">الخدمات الاستباقية</td><td contenteditable="false">4,200</td><td contenteditable="false">≥5,000</td><td><span class="status-chip sc-amber"><span class="sc-dot scd-amber" aria-hidden="true"></span>تحت الهدف</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Risk + Initiatives column -->
+    <div style="display:flex;flex-direction:column;gap:14px">
+
+      <div class="card" style="flex:1">
+        <div class="sec-hd">
+          <span class="sec-title" id="st3" contenteditable="false">المخاطر النشطة</span>
+          <span class="sec-badge sb-red" id="riskBadge">7 مخاطر</span>
+        </div>
+        <div class="risk-list" id="riskList" role="list">
+          <div class="risk-row" role="listitem"><div class="risk-dot" style="background:var(--red)" aria-hidden="true"></div><span class="risk-name" contenteditable="false">إدارة الشخصيات التمثيلية — مستوى 1 فقط</span><span class="risk-badge rb-urg">عاجل</span></div>
+          <div class="risk-row" role="listitem"><div class="risk-dot" style="background:var(--red)" aria-hidden="true"></div><span class="risk-name" contenteditable="false">FCR دون الهدف — الشهر الثاني</span><span class="risk-badge rb-urg">تصعيد</span></div>
+          <div class="risk-row" role="listitem"><div class="risk-dot" style="background:var(--red)" aria-hidden="true"></div><span class="risk-name" contenteditable="false">إغلاق الحلقة دون 90% لشهرين</span><span class="risk-badge rb-urg">تصعيد</span></div>
+          <div class="risk-row" role="listitem"><div class="risk-dot" style="background:var(--amber)" aria-hidden="true"></div><span class="risk-name" contenteditable="false">CRM 360 — استخدام الفروع أقل من 60%</span><span class="risk-badge rb-watch">متابعة</span></div>
+          <div class="risk-row" role="listitem"><div class="risk-dot" style="background:var(--amber)" aria-hidden="true"></div><span class="risk-name" contenteditable="false">رحلات الخدمة — 40% فقط مُحدَّثة</span><span class="risk-badge rb-watch">متابعة</span></div>
+          <div class="risk-row" role="listitem"><div class="risk-dot" style="background:var(--amber)" aria-hidden="true"></div><span class="risk-name" contenteditable="false">التحسين الوقائي — مستوى منخفض</span><span class="risk-badge rb-watch">متابعة</span></div>
+          <div class="risk-row" role="listitem"><div class="risk-dot" style="background:var(--amber)" aria-hidden="true"></div><span class="risk-name" contenteditable="false">الخدمات الاستباقية دون الهدف الفصلي</span><span class="risk-badge rb-watch">متابعة</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-hd">
+          <span class="sec-title" id="st4" contenteditable="false">تقدم مبادرات 2026</span>
+          <span class="sec-badge sb-blue" id="initBadge">6 مبادرات</span>
+        </div>
+        <div id="initList">
+          <div class="init-row"><div class="init-hd"><span class="init-name" contenteditable="false">إرساء خطوط القياس</span><span class="init-pct" style="color:var(--teal)" contenteditable="false">75%</span></div><div class="init-track"><div class="init-fill" style="width:75%;background:var(--teal)"></div></div></div>
+          <div class="init-row"><div class="init-hd"><span class="init-name" contenteditable="false">تفعيل نموذج الحوكمة</span><span class="init-pct" style="color:var(--teal)" contenteditable="false">90%</span></div><div class="init-track"><div class="init-fill" style="width:90%;background:var(--teal)"></div></div></div>
+          <div class="init-row"><div class="init-hd"><span class="init-name" contenteditable="false">CRM 360 الأساسي</span><span class="init-pct" style="color:var(--amber)" contenteditable="false">65%</span></div><div class="init-track"><div class="init-fill" style="width:65%;background:var(--amber)"></div></div></div>
+          <div class="init-row"><div class="init-hd"><span class="init-name" contenteditable="false">توحيد بنية VoC</span><span class="init-pct" style="color:var(--amber)" contenteditable="false">60%</span></div><div class="init-track"><div class="init-fill" style="width:60%;background:var(--amber)"></div></div></div>
+          <div class="init-row"><div class="init-hd"><span class="init-name" contenteditable="false">اعتماد المستشارين 30%</span><span class="init-pct" style="color:var(--teal)" contenteditable="false">93%</span></div><div class="init-track"><div class="init-fill" style="width:93%;background:var(--teal)"></div></div></div>
+          <div class="init-row"><div class="init-hd"><span class="init-name" contenteditable="false">أول محفظة رحلات</span><span class="init-pct" style="color:var(--red)" contenteditable="false">40%</span></div><div class="init-track"><div class="init-fill" style="width:40%;background:var(--red)"></div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Contribution Chart ──────────────────────────────── -->
+  <section class="card" aria-label="مساهمة المكوّنات في المقياس المؤسسي">
+    <div class="sec-hd">
+      <span class="sec-title" id="st5" contenteditable="false">مساهمة المكوّنات في المقياس المؤسسي — الفعلي مقابل الهدف</span>
+      <span class="sec-badge sb-blue">المجموع: 63.4 / 75 هدف</span>
+    </div>
+    <div class="leg" aria-hidden="true">
+      <span><span class="leg-dot" style="background:var(--sky)"></span>الفروع (35%)</span>
+      <span><span class="leg-dot" style="background:var(--teal)"></span>مركز الاتصال (30%)</span>
+      <span><span class="leg-dot" style="background:var(--amber)"></span>تطوير الخدمات (20%)</span>
+      <span><span class="leg-dot" style="background:var(--purple)"></span>علاقات المتعاملين (15%)</span>
+    </div>
+    <div class="chart-box" style="height:160px">
+      <canvas id="contribChart" role="img" aria-label="مخطط مساهمة المكوّنات: الفروع 24.5/26.3، مركز الاتصال 19.5/22.5، تطوير الخدمات 11.6/15، علاقات المتعاملين 9.3/11.3"></canvas>
+    </div>
+  </section>
+
+</div><!-- .page -->
+</main>
+
+<!-- ── Footer ─────────────────────────────────────────────── -->
+<footer class="footer-bar" role="contentinfo">
+  <span class="footer-formula">المقياس = (الفروع×0.35) + (مركز الاتصال×0.30) + (تطوير الخدمات×0.20) + (علاقات المتعاملين×0.15)</span>
+  <span id="ftDate">آخر تحديث: الربع الثاني 2026 · الإصدار 4.0</span>
+</footer>
+
+<!-- ── Scroll-to-top ──────────────────────────────────────── -->
+<button class="fab-top" id="fabTop" onclick="scrollTo({top:0,behavior:'smooth'})" aria-label="العودة إلى الأعلى">
+  <i class="ti ti-arrow-up"></i>
+</button>
+
+<!-- ── Script ─────────────────────────────────────────────── -->
+<script>
+'use strict';
+
+/* ── Theme ─────────────────────────────────────────────────── */
+const DARK_KEY='spf_dark';
+let isDarkMode=localStorage.getItem(DARK_KEY)==='1'||matchMedia('(prefers-color-scheme:dark)').matches;
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',isDarkMode?'dark':'');
+  const icon=document.getElementById('darkIcon');
+  if(icon)icon.className=isDarkMode?'ti ti-sun':'ti ti-moon-stars';
+}
+applyTheme();
+function toggleDark(){isDarkMode=!isDarkMode;localStorage.setItem(DARK_KEY,isDarkMode?'1':'0');applyTheme()}
+
+/* ── Colors ──────────────────────────────────────────────────── */
+const SKY='#378ADD',TEAL='#1D9E75',AMBER='#EF9F27',PURPLE='#7F77DD',RED='#E24B4A',NAVY='#0C447C';
+const gc=()=>isDarkMode?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)';
+const tc=()=>isDarkMode?'rgba(255,255,255,.45)':'rgba(0,0,0,.4)';
+
+/* ── State ──────────────────────────────────────────────────── */
+let editMode=false;
+const C={};
+
+const DEF={
+  kpis:[
+    {label:'C1 — رضا المستفيدين',val:'72%',target:'الهدف 2027: ≥85%',delta:'+3% عن الفصل السابق',dc:'up'},
+    {label:'C2 — التغطية الاجتماعية',val:'72%',target:'الهدف 2027: 75%',delta:'ثابت — التأسيس',dc:'neu'},
+    {label:'C3 — كفاءة إنجاز الخدمات',val:'FCR: 61%',target:'الهدف 2027: 75%',delta:'+5% عن الفصل السابق',dc:'up'},
+    {label:'المقياس المؤسسي الإجمالي',val:'63.4',target:'هدف 2027: ≥75 · هدف 2030: ≥90',delta:'متطور — مُطبَّق جزئياً',dc:'neu'},
+  ],
+  scores:[[2.9,3.5,2.7,3.0,2.4],[3.7,2.4,2.9,2.2,3.6],[2.0,1.0,2.5,2.9,2.2],[3.2,2.9,2.6,2.2,1.7]]
+};
+
+const QD={
+  Q1:{v0:'69%',v1:'72%',v2:'FCR: 56%',v3:'60.2',actual:[60.2,null,null,null,null,null,null],lbl:'الربع الأول 2026'},
+  Q2:{v0:'72%',v1:'72%',v2:'FCR: 61%',v3:'63.4',actual:[60.2,63.4,null,null,null,null,null],lbl:'الربع الثاني 2026'},
+  Q3:{v0:'75%',v1:'72%',v2:'FCR: 66%',v3:'67.1',actual:[60.2,63.4,67.1,null,null,null,null],lbl:'الربع الثالث 2026'},
+};
+
+/* ── Persistence ─────────────────────────────────────────────── */
+function load(){try{return JSON.parse(sessionStorage.getItem('spfv4'))||DEF}catch{return DEF}}
+function save(){sessionStorage.setItem('spfv4',JSON.stringify(capture()));document.getElementById('udot').classList.remove('on')}
+function markDirty(){document.getElementById('udot').classList.add('on')}
+
+function capture(){
+  const kpis=[0,1,2,3].map(i=>({
+    label:document.getElementById('kl'+i).textContent,
+    val:document.getElementById('kv'+i).textContent,
+    target:document.getElementById('kt'+i).textContent,
+    delta:document.getElementById('kd'+i).textContent,
+    dc:document.getElementById('kd'+i).className.match(/\b(up|down|neu)\b/)?.[0]||'neu'
+  }));
+  const scores=[0,1,2,3].map(u=>[0,1,2,3,4].map(d=>{
+    const el=document.querySelector(`[data-unit="${u}"][data-dim="${d}"]`);
+    return el?parseFloat(el.textContent)||0:0;
+  }));
+  return {kpis,scores};
+}
+
+function setText(id,t){const el=document.getElementById(id);if(el)el.textContent=t}
+
+/* ── Apply state ─────────────────────────────────────────────── */
+function applyState(s){
+  if(!s)return;
+  (s.kpis||[]).forEach((k,i)=>{
+    setText('kl'+i,k.label);
+    if(i!==3)setText('kv'+i,k.val); // ring handles #3
+    setText('kt'+i,k.target);
+    const kd=document.getElementById('kd'+i);
+    if(kd){kd.textContent=k.delta;kd.className='kpi-delta '+(k.dc||'neu')}
+  });
+  (s.scores||[]).forEach((dims,u)=>{
+    dims.forEach((v,d)=>{
+      const el=document.querySelector(`[data-unit="${u}"][data-dim="${d}"]`);
+      if(el)el.textContent=v+'/4';
+      const b=document.getElementById('ub'+u+'_'+d);
+      if(b){b.style.width=Math.round(v/4*100)+'%';b.style.background=barColor(v)}
+    });
+    refreshUnitTotal(u);
+  });
+}
+
+function barColor(v){
+  if(v>=3.5)return SKY;
+  if(v>=2.5)return SKY;
+  if(v>=1.5)return AMBER;
+  return RED;
+}
+
+/* ── Edit mode ───────────────────────────────────────────────── */
+function toggleEdit(){
+  editMode=!editMode;
+  document.body.classList.toggle('edit-mode',editMode);
+  const btn=document.getElementById('editBtn');
+  const tray=document.getElementById('tray');
+  btn.className=editMode?'tb-btn active':'tb-btn';
+  btn.setAttribute('aria-pressed',editMode);
+  btn.innerHTML=editMode?'<i class="ti ti-check"></i><span>حفظ</span>':'<i class="ti ti-edit"></i><span>تحرير</span>';
+  tray.classList.toggle('on',editMode);
+  const ce=editMode?'true':'false';
+  document.querySelectorAll('[contenteditable]').forEach(el=>{
+    el.contentEditable=ce;
+    if(editMode)el.addEventListener('input',onEdit,{passive:true});
+    else el.removeEventListener('input',onEdit);
+  });
+  document.querySelectorAll('.sec-title').forEach(el=>{el.contentEditable=ce});
+  if(!editMode){save();recalc()}
+}
+
+function onEdit(e){
+  markDirty();
+  const el=e.target;
+  const u=el.dataset.unit,d=el.dataset.dim;
+  if(u!==undefined&&d!==undefined){
+    const v=parseFloat(el.textContent);
+    if(!isNaN(v)){
+      const b=document.getElementById('ub'+u+'_'+d);
+      if(b){b.style.width=Math.round(v/4*100)+'%';b.style.background=barColor(v)}
+    }
+  }
+}
+
+/* ── Recalc ──────────────────────────────────────────────────── */
+function recalc(){
+  const W=[.35,.30,.20,.15];
+  let total=0;
+  [0,1,2,3].forEach(u=>{
+    const nodes=document.querySelectorAll(`[data-unit="${u}"]`);
+    let sum=0,cnt=0;
+    nodes.forEach(el=>{const v=parseFloat(el.textContent);if(!isNaN(v)){sum+=v;cnt++}});
+    const score=cnt?Math.round(sum/cnt/4*100):0;
+    refreshUnitTotal(u,score);
+    total+=score*W[u];
+  });
+  const t=total.toFixed(1);
+  setText('kv3',t);
+  updateRing(parseFloat(t));
+  refreshContrib();
+  refreshRadar();
+  if(C.mat){
+    const q=document.getElementById('qsel').value;
+    const qi={Q1:0,Q2:1,Q3:2}[q]??1;
+    C.mat.data.datasets[0].data[qi]=parseFloat(t);
+    C.mat.update('active');
+  }
+}
+
+function refreshUnitTotal(u,scoreOverride){
+  let score=scoreOverride;
+  if(score===undefined){
+    let sum=0,cnt=0;
+    document.querySelectorAll(`[data-unit="${u}"]`).forEach(el=>{const v=parseFloat(el.textContent);if(!isNaN(v)){sum+=v;cnt++}});
+    score=cnt?Math.round(sum/cnt/4*100):0;
+  }
+  const colors=[SKY,TEAL,AMBER,PURPLE];
+  const se=document.getElementById('us'+u),be=document.getElementById('um'+u);
+  if(!se)return;
+  se.textContent=score;
+  if(score>=75){se.style.color=colors[u];be.className='mat-badge mb-mat';be.textContent='ناضج'}
+  else if(score>=50){se.style.color=AMBER;be.className='mat-badge mb-dev';be.textContent='متطور'}
+  else{se.style.color=RED;be.className='mat-badge mb-urg';be.textContent='تدخل عاجل'}
+}
+
+function refreshContrib(){
+  if(!C.contrib)return;
+  const W=[.35,.30,.20,.15];
+  const scores=[0,1,2,3].map(u=>{const el=document.getElementById('us'+u);return el?parseFloat(el.textContent)||0:0});
+  C.contrib.data.datasets[0].data=scores.map((s,i)=>parseFloat((s*W[i]).toFixed(1)));
+  C.contrib.update('active');
+}
+
+function refreshRadar(){
+  if(!C.radar)return;
+  const scores=[0,1,2,3].map(u=>{const el=document.getElementById('us'+u);return el?parseFloat(el.textContent)||0:0});
+  C.radar.data.datasets[0].data=scores;
+  C.radar.update('active');
+}
+
+/* ── Quarter switch ──────────────────────────────────────────── */
+function switchQ(q){
+  const d=QD[q];
+  setText('kv0',d.v0);setText('kv1',d.v1);setText('kv2',d.v2);
+  updateRing(parseFloat(d.v3));
+  setText('ftDate','آخر تحديث: '+d.lbl+' · الإصدار 4.0');
+  if(C.mat){C.mat.data.datasets[0].data=[...d.actual];C.mat.update('active')}
+}
+
+/* ── Score ring ──────────────────────────────────────────────── */
+function drawRing(val){
+  const canvas=document.getElementById('ringChart');
+  if(!canvas)return;
+  const dpr=window.devicePixelRatio||1;
+  const W=canvas.offsetWidth||110,H=canvas.offsetHeight||66;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H*.9,R=Math.min(W*.44,H*.78);
+  const start=Math.PI,end=2*Math.PI;
+  const pct=Math.min(Math.max(val,0),100)/100;
+  // Track
+  ctx.beginPath();ctx.arc(cx,cy,R,start,end);
+  ctx.strokeStyle=isDarkMode?'rgba(255,255,255,.1)':'rgba(0,0,0,.08)';
+  ctx.lineWidth=10;ctx.lineCap='round';ctx.stroke();
+  // Fill
+  const grad=ctx.createLinearGradient(cx-R,0,cx+R,0);
+  grad.addColorStop(0,AMBER);grad.addColorStop(1,SKY);
+  ctx.beginPath();ctx.arc(cx,cy,R,start,start+pct*Math.PI);
+  ctx.strokeStyle=grad;ctx.lineWidth=10;ctx.lineCap='round';ctx.stroke();
+}
+
+function updateRing(val){
+  setText('kv3',val.toFixed(1));
+  drawRing(val);
+}
+
+/* ── Sparklines ──────────────────────────────────────────────── */
+function makeSparkline(id,data,color){
+  const canvas=document.getElementById(id);
+  if(!canvas||!window.Chart)return;
+  new Chart(canvas,{
+    type:'line',
+    data:{labels:data.map((_,i)=>i),datasets:[{data,borderColor:color,borderWidth:2,pointRadius:0,fill:true,backgroundColor:color+'22',tension:.4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}},animation:{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:700}}
+  });
+}
+
+/* ── Chart init ──────────────────────────────────────────────── */
+function initCharts(){
+  Chart.defaults.font.family="'Noto Sans Arabic',system-ui,sans-serif";
+  Chart.defaults.font.size=11;
+
+  // Maturity line
+  const mc=document.getElementById('matChart').getContext('2d');
+  C.mat=new Chart(mc,{type:'line',data:{
+    labels:['Q1 2026','Q2 2026','Q3 2026','Q4 2026','هدف 2027','هدف 2028','هدف 2030'],
+    datasets:[
+      {label:'الأداء الفعلي',data:[60.2,63.4,null,null,null,null,null],borderColor:NAVY,backgroundColor:'rgba(12,68,124,.1)',pointBackgroundColor:NAVY,borderWidth:2.5,tension:.35,fill:true,spanGaps:false,pointRadius:5,pointHoverRadius:7,pointBorderColor:'#fff',pointBorderWidth:2},
+      {label:'المسار المستهدف',data:[null,null,null,72,75,82,90],borderColor:AMBER,backgroundColor:'transparent',borderDash:[6,4],borderWidth:2,pointBackgroundColor:AMBER,tension:.35,pointRadius:4,pointHoverRadius:6,pointBorderColor:'#fff',pointBorderWidth:1.5},
+      {label:'حد النضج',data:[75,75,75,75,75,75,75],borderColor:'rgba(29,158,117,.5)',borderDash:[3,3],borderWidth:1.5,pointRadius:0,fill:false}
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{rtl:true,backgroundColor:()=>isDarkMode?'#0D2035':'#0A1E35',titleColor:'#E8F2FB',bodyColor:'#93C5FD',borderColor:'rgba(55,138,221,.3)',borderWidth:1,padding:10,cornerRadius:8,callbacks:{label:ctx=>ctx.dataset.label+': '+Math.round((ctx.parsed.y||0)*10)/10}}},scales:{x:{grid:{color:()=>gc(),drawBorder:false},ticks:{color:()=>tc(),font:{size:10},maxRotation:0}},y:{min:50,max:95,grid:{color:()=>gc(),drawBorder:false},ticks:{color:()=>tc(),font:{size:10},stepSize:10}}}}});
+
+  // Radar
+  const rc=document.getElementById('radChart').getContext('2d');
+  C.radar=new Chart(rc,{type:'radar',data:{
+    labels:['الفروع','مركز الاتصال','تطوير الخدمات','علاقات المتعاملين'],
+    datasets:[
+      {label:'Q2 2026',data:[70,65,58,62],borderColor:SKY,backgroundColor:'rgba(55,138,221,.12)',borderWidth:2.5,pointBackgroundColor:SKY,pointRadius:5,pointBorderColor:'#fff',pointBorderWidth:2},
+      {label:'هدف 2027',data:[75,75,70,75],borderColor:AMBER,backgroundColor:'transparent',borderDash:[4,3],borderWidth:2,pointBackgroundColor:AMBER,pointRadius:4,pointBorderColor:'#fff',pointBorderWidth:1.5}
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{rtl:true,backgroundColor:()=>isDarkMode?'#0D2035':'#0A1E35',titleColor:'#E8F2FB',bodyColor:'#93C5FD',borderColor:'rgba(55,138,221,.3)',borderWidth:1,padding:10,cornerRadius:8}},scales:{r:{min:0,max:100,ticks:{stepSize:25,color:()=>tc(),font:{size:9},backdropColor:'transparent'},grid:{color:()=>gc()},pointLabels:{color:()=>tc(),font:{size:11}}}}}});
+
+  // Contribution bar
+  const cc=document.getElementById('contribChart').getContext('2d');
+  C.contrib=new Chart(cc,{type:'bar',data:{
+    labels:['الفروع (35%)','مركز الاتصال (30%)','تطوير الخدمات (20%)','علاقات المتعاملين (15%)'],
+    datasets:[
+      {label:'الفعلي',data:[24.5,19.5,11.6,9.3],backgroundColor:[SKY,TEAL,AMBER,PURPLE],borderRadius:6,barPercentage:.45,categoryPercentage:.8},
+      {label:'الهدف',data:[26.3,22.5,15.0,11.3],backgroundColor:['rgba(55,138,221,.15)','rgba(29,158,117,.15)','rgba(239,159,39,.15)','rgba(127,119,221,.15)'],borderColor:[SKY,TEAL,AMBER,PURPLE],borderWidth:1.5,borderRadius:6,barPercentage:.45,categoryPercentage:.8}
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{rtl:true,backgroundColor:()=>isDarkMode?'#0D2035':'#0A1E35',titleColor:'#E8F2FB',bodyColor:'#93C5FD',borderColor:'rgba(55,138,221,.3)',borderWidth:1,padding:10,cornerRadius:8,callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.parsed.y.toFixed(1)}}},scales:{x:{grid:{display:false},ticks:{color:()=>tc(),font:{size:11}}},y:{max:40,grid:{color:()=>gc(),drawBorder:false},ticks:{color:()=>tc(),font:{size:10}}}}}});
+
+  // Sparklines
+  makeSparkline('sp0',[66,68,67,70,69,71,72],SKY);
+  makeSparkline('sp1',[71,72,71,72,72,72,72],TEAL);
+  makeSparkline('sp2',[52,55,58,56,59,60,61],AMBER);
+}
+
+/* ── Scroll-to-top ───────────────────────────────────────────── */
+window.addEventListener('scroll',()=>{
+  document.getElementById('fabTop').classList.toggle('visible',window.scrollY>300);
+},{passive:true});
+
+/* ── Table search ────────────────────────────────────────────── */
+function filterKpiTable(q){
+  q=q.toLowerCase();
+  document.querySelectorAll('#kpiTbody tr').forEach(tr=>{
+    tr.classList.toggle('hidden',!tr.textContent.toLowerCase().includes(q));
+  });
+}
+
+/* ── Risk & Initiative management ───────────────────────────── */
+function addRisk(){
+  const list=document.getElementById('riskList');
+  const row=document.createElement('div');row.className='risk-row';row.setAttribute('role','listitem');
+  row.innerHTML='<div class="risk-dot" style="background:var(--amber)"></div><span class="risk-name" contenteditable="true">مخاطرة جديدة — انقر للتحرير</span><span class="risk-badge rb-watch">متابعة</span>';
+  list.appendChild(row);
+  const n=row.querySelector('.risk-name');
+  n.addEventListener('input',markDirty,{passive:true});
+  n.focus();selectAll(n);markDirty();
+  updateRiskBadge();
+}
+
+function addInit(){
+  const list=document.getElementById('initList');
+  const row=document.createElement('div');row.className='init-row';
+  row.innerHTML='<div class="init-hd"><span class="init-name" contenteditable="true">مبادرة جديدة</span><span class="init-pct" style="color:var(--amber)" contenteditable="true">0%</span></div><div class="init-track"><div class="init-fill" style="width:0%;background:var(--amber)"></div></div>';
+  list.appendChild(row);
+  row.querySelector('.init-name').addEventListener('input',markDirty,{passive:true});
+  row.querySelector('.init-name').focus();markDirty();
+  updateInitBadge();
+}
+
+function updateRiskBadge(){
+  const count=document.querySelectorAll('#riskList .risk-row').length;
+  const el=document.getElementById('riskBadge');
+  if(el)el.textContent=count+' مخاطر';
+}
+
+function updateInitBadge(){
+  const count=document.querySelectorAll('#initList .init-row').length;
+  const el=document.getElementById('initBadge');
+  if(el)el.textContent=count+' مبادرات';
+}
+
+function selectAll(el){const r=document.createRange();r.selectNodeContents(el);const s=window.getSelection();s.removeAllRanges();s.addRange(r)}
+
+function resetAll(){
+  if(!confirm('إعادة تعيين جميع البيانات إلى القيم الافتراضية؟'))return;
+  sessionStorage.removeItem('spfv4');applyState(DEF);recalc();markDirty();
+}
+
+/* ── Modal helpers ───────────────────────────────────────────── */
+function closeModal(){
+  const mw=document.getElementById('mw');
+  mw.classList.remove('on');
+  // Restore focus to edit button
+  document.getElementById('editBtn')?.focus();
+}
+
+function openOneKpi(i){
+  document.getElementById('mttl').textContent='تحرير بطاقة — '+['C1','C2','C3','المقياس المؤسسي'][i];
+  document.getElementById('mbody').innerHTML=`
+    <div class="frow">
+      <div class="f1"><label class="fl">التسمية</label><input id="ke_l" value="${document.getElementById('kl'+i).textContent}"></div>
+      <div class="f1"><label class="fl">القيمة الفعلية</label><input id="ke_v" value="${document.getElementById('kv'+i).textContent}"></div>
+    </div>
+    <div class="frow">
+      <div class="f1"><label class="fl">نص الهدف</label><input id="ke_t" value="${document.getElementById('kt'+i).textContent}"></div>
+      <div class="f1"><label class="fl">نص الاتجاه</label><input id="ke_d" value="${document.getElementById('kd'+i).textContent}"></div>
+    </div>
+    <div class="f1"><label class="fl">فئة الاتجاه</label>
+      <select id="ke_dc">
+        <option value="up" ${document.getElementById('kd'+i).classList.contains('up')?'selected':''}>↑ تحسن (أخضر)</option>
+        <option value="down" ${document.getElementById('kd'+i).classList.contains('down')?'selected':''}>↓ تراجع (أحمر)</option>
+        <option value="neu" ${document.getElementById('kd'+i).classList.contains('neu')?'selected':''}>→ ثابت (ذهبي)</option>
+      </select>
+    </div>`;
+  document.getElementById('mft').innerHTML=`<button class="btn-cancel" onclick="closeModal()">إلغاء</button><button class="btn-save" onclick="applyOne(${i})">تطبيق</button>`;
+  document.getElementById('mw').classList.add('on');
+  document.getElementById('ke_l').focus();
+}
+
+function applyOne(i){
+  setText('kl'+i,document.getElementById('ke_l').value);
+  if(i!==3)setText('kv'+i,document.getElementById('ke_v').value);
+  else updateRing(parseFloat(document.getElementById('ke_v').value)||63.4);
+  setText('kt'+i,document.getElementById('ke_t').value);
+  const kd=document.getElementById('kd'+i);
+  kd.textContent=document.getElementById('ke_d').value;
+  kd.className='kpi-delta '+document.getElementById('ke_dc').value;
+  closeModal();markDirty();
+}
+
+function openAllKpi(){
+  const tabNames=['C1 رضا المستفيدين','C2 التغطية','C3 الكفاءة','المقياس المؤسسي'];
+  const paneIds=['pk0','pk1','pk2','pk3'];
+  document.getElementById('mttl').textContent='تحرير بطاقات المؤشرات الاستراتيجية';
+  document.getElementById('mbody').innerHTML=`
+    <div class="tabs">${tabNames.map((n,i)=>`<button class="tab${i===0?' on':''}" onclick="switchTab(this,'${paneIds[i]}')">${n}</button>`).join('')}</div>
+    ${[0,1,2,3].map(i=>`
+    <div class="pane${i===0?' on':''}" id="${paneIds[i]}">
+      <div class="frow"><div class="f1"><label class="fl">التسمية</label><input id="ak_l${i}" value="${document.getElementById('kl'+i).textContent}"></div><div class="f1"><label class="fl">القيمة</label><input id="ak_v${i}" value="${document.getElementById('kv'+i).textContent}"></div></div>
+      <div class="frow"><div class="f1"><label class="fl">الهدف</label><input id="ak_t${i}" value="${document.getElementById('kt'+i).textContent}"></div><div class="f1"><label class="fl">الاتجاه</label><input id="ak_d${i}" value="${document.getElementById('kd'+i).textContent}"></div></div>
+      <div class="f1"><label class="fl">فئة الاتجاه</label><select id="ak_dc${i}"><option value="up" ${document.getElementById('kd'+i).classList.contains('up')?'selected':''}>↑ تحسن</option><option value="down" ${document.getElementById('kd'+i).classList.contains('down')?'selected':''}>↓ تراجع</option><option value="neu" ${document.getElementById('kd'+i).classList.contains('neu')?'selected':''}>→ ثابت</option></select></div>
+    </div>`).join('')}`;
+  document.getElementById('mft').innerHTML=`<button class="btn-cancel" onclick="closeModal()">إلغاء</button><button class="btn-save" onclick="applyAllKpi()">تطبيق الكل</button>`;
+  document.getElementById('mw').classList.add('on');
+  document.getElementById('ak_l0').focus();
+}
+
+function applyAllKpi(){
+  [0,1,2,3].forEach(i=>{
+    setText('kl'+i,document.getElementById('ak_l'+i).value);
+    if(i!==3)setText('kv'+i,document.getElementById('ak_v'+i).value);
+    else updateRing(parseFloat(document.getElementById('ak_v'+i).value)||63.4);
+    setText('kt'+i,document.getElementById('ak_t'+i).value);
+    const kd=document.getElementById('kd'+i);
+    kd.textContent=document.getElementById('ak_d'+i).value;
+    kd.className='kpi-delta '+document.getElementById('ak_dc'+i).value;
+  });
+  closeModal();markDirty();
+}
+
+function switchTab(el,id){
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  el.closest('.modal-body').querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+/* ── JSON import/export ──────────────────────────────────────── */
+function openJsonModal(mode){
+  const isExp=mode==='export';
+  document.getElementById('mttl').textContent=isExp?'تصدير بيانات اللوحة — JSON':'استيراد بيانات اللوحة — JSON';
+  if(isExp){
+    const json=JSON.stringify(capture(),null,2);
+    document.getElementById('mbody').innerHTML=`
+      <p style="font-size:11px;color:var(--tx-secondary);margin-bottom:10px">انسخ هذا JSON لحفظ الحالة أو مشاركتها.</p>
+      <textarea readonly style="width:100%;font-size:11px;padding:10px;border:1px solid var(--bd-secondary);border-radius:9px;background:var(--bg-secondary);color:var(--tx-primary);font-family:var(--font-mono);min-height:180px;direction:ltr;resize:vertical">${json}</textarea>
+      <button style="margin-top:8px;padding:6px 14px;border-radius:8px;border:1px solid var(--bd-secondary);background:var(--bg-secondary);cursor:pointer;font-size:11px;color:var(--tx-primary);font-family:var(--font-sans)" onclick="this.previousElementSibling.select();document.execCommand('copy');this.textContent='تم النسخ ✓'">نسخ JSON</button>`;
+    document.getElementById('mft').innerHTML=`<button class="btn-save" onclick="closeModal()">إغلاق</button>`;
+  }else{
+    document.getElementById('mbody').innerHTML=`
+      <p style="font-size:11px;color:var(--tx-secondary);margin-bottom:10px">الصق JSON صالح لاستيراد البيانات.</p>
+      <textarea id="importTa" style="width:100%;font-size:11px;padding:10px;border:1px solid var(--bd-secondary);border-radius:9px;background:var(--bg-secondary);color:var(--tx-primary);font-family:var(--font-mono);min-height:180px;direction:ltr;resize:vertical" placeholder='{"kpis":[...],"scores":[[...]]}'></textarea>
+      <div id="importErr" style="font-size:11px;color:#A32D2D;margin-top:6px;display:none;padding:6px 10px;background:#FFF0F0;border-radius:6px"></div>`;
+    document.getElementById('mft').innerHTML=`<button class="btn-cancel" onclick="closeModal()">إلغاء</button><button class="btn-save" onclick="doImport()">استيراد وتطبيق</button>`;
+  }
+  document.getElementById('mw').classList.add('on');
+}
+
+function doImport(){
+  const raw=document.getElementById('importTa').value.trim();
+  const err=document.getElementById('importErr');
+  try{
+    const data=JSON.parse(raw);
+    if(!data.kpis||!data.scores)throw new Error('بنية JSON غير صالحة — يجب أن يحتوي على kpis وscores');
+    applyState(data);recalc();save();closeModal();
+  }catch(e){err.textContent='خطأ: '+e.message;err.style.display='block'}
+}
+
+/* ── Keyboard shortcuts ──────────────────────────────────────── */
+document.addEventListener('keydown',e=>{
+  if(e.target.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  if(e.key==='Escape')closeModal();
+  if(e.key.toLowerCase()==='e'&&!e.ctrlKey&&!e.metaKey)toggleEdit();
+  if(e.key.toLowerCase()==='p'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();window.print()}
+});
+
+// Close modal on Escape even in inputs
+document.getElementById('mw').addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+});
+
+/* ── Init ────────────────────────────────────────────────────── */
+const saved=load();
+applyState(saved);
+initCharts();
+drawRing(63.4);
+recalc();
+</script>
+</body>
+</html>
